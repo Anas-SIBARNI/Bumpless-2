@@ -54,3 +54,13 @@ Accueil / formulaire de connexion
     ├─ Tableau des meilleurs scores
     └─ Crédits
 ``
+
+## Planification
+
+Date finale : 30 mars – 20h00
+
+• Date fin Solo stable : 17/03/2026
+• Date fin Multi stable : 24/03/2026
+• Date gel du code : 27/03/2026
+• Date finalisation README : 27/03/2026
+• Date répétition soutenance : 30/03/2026
