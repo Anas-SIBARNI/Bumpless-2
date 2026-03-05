@@ -34,14 +34,6 @@ git merge develop
 git push origin main
 ```
 
-### 6. Nettoyer la branche feature (optionnel)
-```bash
-git branch -d feature/nom-de-la-feature                   # local
-git push origin --delete feature/nom-de-la-feature        # remote
-```
-
-***
-
 ## Vue d'ensemble du flux
 
 ```
