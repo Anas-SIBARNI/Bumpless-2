@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+@theme {
+    /* Fond profond pour l'immersion (Deep Space) */
+    --color-game-dark: #020617; 
+    
+    /* Couleur principale pour les boutons et actions (Blue Pulse) */
+    --color-game-primary: #2563eb; 
+    
+    /* Arrière-plan des menus et fenêtres (UI Surface) */
+    --color-game-surface: #0f172a; 
+    
+    /* Bordures subtiles pour séparer les éléments d'interface */
+    --color-game-border: rgba(148, 163, 184, 0.2); 
+    
+    /* Texte secondaire, légendes et descriptions (Gray) */
+    --color-game-stitle: rgb(148, 163, 184); 
+    
+    /* Éléments interactifs, objets rares (Neon Cyan) */
+    --color-game-accent: #22d3ee; 
+
+    /* Couleur critique | alertes (Pulse Red) */
+    --color-game-danger: #f43f5e;
+}
+
+html {
+    scroll-behavior: smooth;
+  }
