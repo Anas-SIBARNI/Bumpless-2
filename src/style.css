@@ -25,4 +25,21 @@
 
 html {
     scroll-behavior: smooth;
-  }
+}
+
+@keyframes scroll-left {
+    from { transform: rotate(-30deg) translateX(-25%) translateY(-30%); }
+    to   { transform: rotate(-30deg) translateX(-75%) translateY(-30%); }
+}
+
+@keyframes scroll-right {
+    from { transform: rotate(-30deg) translateX(-75%) translateY(-30%); }
+    to   { transform: rotate(-30deg) translateX(-25%) translateY(-30%); }
+}
+
+.line-left {
+    animation: scroll-left 8s linear infinite;
+}
+.line-right {
+    animation: scroll-right 8s linear infinite;
+}
