@@ -1,17 +1,20 @@
 ## Récap complet du workflow Git
 
 ### 1. Se placer sur `develop` et se mettre à jour
+
 ```bash
 git checkout develop
 git pull origin develop
 ```
 
 ### 2. Créer la branche feature depuis `develop`
+
 ```bash
 git checkout -b feature/nom-de-la-feature
 ```
 
 ### 3. Travailler et pusher la branche feature
+
 ```bash
 git add .
 git commit -m "feat: description de ta feature"
@@ -19,6 +22,7 @@ git push origin feature/nom-de-la-feature
 ```
 
 ### 4. Merger la feature dans `develop`
+
 ```bash
 git checkout develop
 git pull origin develop
@@ -27,6 +31,7 @@ git push origin develop
 ```
 
 ### 5. Merger `develop` dans `main`
+
 ```bash
 git checkout main
 git pull origin main
@@ -36,7 +41,7 @@ git push origin main
 
 ## Vue d'ensemble du flux
 
-```
+```sh
 main
  └── develop
        └── feature/nom-de-la-feature
