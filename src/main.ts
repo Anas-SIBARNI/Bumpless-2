@@ -1,18 +1,21 @@
-import HomeView from './HomeView.ts'
-import ScoresView from './ScoresView.ts';
+import HomeView from './views/HomeView.ts'
+import ScoresView from './views/ScoresView.ts';
 
 import Router from './Router.ts';
-import CreditsView from './CreditsView.ts';
+import CreditsView from './views/CreditsView.ts';
+import RejouerView from './views/RejouerView.ts';
 
 const homeView = new HomeView(document.querySelector(".view.accueil")!);
 const scoresView = new ScoresView(document.querySelector(".view.scores")!);
 const creditsView = new CreditsView(document.querySelector(".view.credits")!);
+const rejouerView = new RejouerView(document.querySelector(".view.rejouer")!);
 
 // mise en place du Router
 const routes = [
 	{ path: '/', view: homeView, title: 'Accueil' },
 	{ path: '/scores', view: scoresView, title: 'Tableau des scores' },
-	{ path: '/credits', view: creditsView, title: 'Crédits' }
+	{ path: '/credits', view: creditsView, title: 'Crédits' },
+	{ path: '/rejouer', view: rejouerView, title: 'Rejouer' },
 ];
 
 Router.routes = routes;
