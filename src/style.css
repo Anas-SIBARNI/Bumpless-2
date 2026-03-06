@@ -43,3 +43,8 @@ html {
 .line-right {
     animation: scroll-right 8s linear infinite;
 }
+
+/* Tout ce qui n'est pas .active -> masqué */
+.view:not(.active) {
+    display: none;
+}
