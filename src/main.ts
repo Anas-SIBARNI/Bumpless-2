@@ -23,6 +23,14 @@ const routes = [
 
 Router.routes = routes;
 
+// empêcher chargement de l'onglet navigateur quand clique sur un lien <a href>
+const links = document.querySelectorAll<HTMLAnchorElement>('a');
+links.forEach((link: HTMLAnchorElement) => {
+	link.addEventListener('click', e => {
+		e.preventDefault();
+		Router.navigate(link.pathname);
+	});
+});
 // chargement de la vue initiale selon l'URL demandée par l'utilisateur.rice (Deep linking)
 Router.navigate(window.location.pathname, true);
 
