@@ -1,6 +1,7 @@
 document.onkeydown = handleKeyDown;
 document.onkeyup = handleKeyUp;
 
+
 export const keys = {
     ArrowRight: false,
     ArrowLeft: false,
