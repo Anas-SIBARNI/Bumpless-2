@@ -19,26 +19,29 @@ export default class Tank {
     width: number;
     height: number;
 
-    constructor() {
+    constructor(initial_x: number, initial_y: number, imageSrc?: string) {
         this.durability = MAX_DURABILITY;
         this.speed = SPEED;
-        this.pos_x = 0;
-        this.pos_y = 0;
+        this.pos_x = initial_x;
+        this.pos_y = initial_y;
         this.rotation_speed = ROTATION_SPEED;
         this.angle = DEFAULT_ANGLE;
 
         this.image = new Image();
-        this.image.src = DEFAULT_IMAGE_SRC;
+        this.image.src = imageSrc ? imageSrc : DEFAULT_IMAGE_SRC;
         this.width = 0;
         this.height = 0;
 
         this.image.onload = () => {
-            this.width = this.image!.naturalWidth;
-            this.height = this.image!.naturalHeight;
+            this.width = this.image.naturalWidth;
+            this.height = this.image.naturalHeight;
         };
 
     }
 
-    
+    render(context: CanvasRenderingContext2D) {
+        context.clearRect(this.pos_x, this.pos_y, this.width, this.height);
+        context.drawImage(this.image, this.pos_x, this.pos_y);
+    }
 
 }
