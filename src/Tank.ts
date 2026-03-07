@@ -44,4 +44,6 @@ export default class Tank {
         context.drawImage(this.image, this.pos_x, this.pos_y);
     }
 
+    
+    
 }

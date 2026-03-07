@@ -53,7 +53,7 @@ Accueil / formulaire de connexion
     │  └─ Écran "rejouer"
     ├─ Tableau des meilleurs scores
     └─ Crédits
-``
+```
 
 ## Planification
 

@@ -1,6 +1,8 @@
 import Tank from '../Tank.ts';
 import View from './View.ts';
 
+import { keys } from '../game.ts';
+
 export default class GameView extends View {
 	/**
 	 * Page de jeu
@@ -23,6 +25,7 @@ export default class GameView extends View {
 
 	private gameLoop = () => {
 		this.draw();
+		this.moveTank();
 		requestAnimationFrame(this.gameLoop);
 	}
 
@@ -36,5 +39,15 @@ export default class GameView extends View {
 		super.show();
 		requestAnimationFrame(this.gameLoop);
 	}
+
+	moveTank(){
+    
+        if(keys.ArrowRight) if(this.tank.pos_x + 100 < this.gameCanvas.width) this.tank.pos_x += this.tank.speed;
+        if(keys.ArrowLeft) if(this.tank.pos_x > 0) this.tank.pos_x -= this.tank.speed;
+    
+        if(keys.ArrowUp) if(this.tank.pos_y > 0) this.tank.pos_y -= this.tank.speed;
+        if(keys.ArrowDown) if(this.tank.pos_y + 100 < this.gameCanvas.height) this.tank.pos_y += this.tank.speed;
+        
+    }
 
 }
