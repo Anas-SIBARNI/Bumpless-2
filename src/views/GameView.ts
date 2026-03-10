@@ -120,23 +120,23 @@ export default class GameView extends View {
 
 		}
 		if(mode === "mouse"){
-			this.moveMouse();
-		}
-    }
-	hide() {
-		super.hide();
-		this.gameTimer.textContent = '';
-		this.startTime = 0;
-		this.elapsedTime = 0;
-	}
+			// calcul du déplacement vers la souris
+			let newX = this.tank.pos_x + (mouse.x - this.tank.pos_x) * 0.05;
+			let newY = this.tank.pos_y + (mouse.y - this.tank.pos_y) * 0.05;
+			// empêcher de sortir du canvas
+			newX = Math.max(0, Math.min(this.gameCanvas.width - 100, newX));
+			newY = Math.max(0, Math.min(this.gameCanvas.height - 100, newY));
+			// appliquer la position
+			this.tank.pos_x = newX;
+			this.tank.pos_y = newY;
 
-	moveMouse(){
-		let newX = this.tank.pos_x + (mouse.x - this.tank.pos_x) * 0.05;
-		let newY = this.tank.pos_y + (mouse.y - this.tank.pos_y) * 0.05;
-		newX = Math.max(0, Math.min(this.gameCanvas.width - 100, newX));
-		newY = Math.max(0, Math.min(this.gameCanvas.height - 100, newY));
-		this.tank.pos_x = newX;
-		this.tank.pos_y = newY;
-	}
+			const tankCenterX = this.tank.pos_x + this.tank.width / 2;
+            const tankCenterY = this.tank.pos_y + this.tank.height / 2;
+
+            this.tank.angle = Math.atan2(mouse.y - tankCenterY, mouse.x - tankCenterX) + Math.PI / 2;
+
+		}
+
+    }
 
 }
