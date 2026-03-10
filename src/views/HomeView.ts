@@ -8,6 +8,15 @@ export default class HomeView extends View {
 	 */
 	constructor(element: HTMLElement) {
 		super(element);
+		const jouerA = this.element.querySelector<HTMLAnchorElement>('jouerSolo');
+		if(jouerA) {
+			jouerA.addEventListener('click', event => {
+				event.preventDefault();
+				
+			});
+		} else {
+			console.log("Bouton jouer solo non trouvé")
+		}
 	}
 
 }
