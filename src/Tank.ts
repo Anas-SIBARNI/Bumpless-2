@@ -1,6 +1,7 @@
 
 const MAX_DURABILITY = 100;
-const SPEED = 5;
+const SPEED = 1;
+const MAX_SPEED = 20;
 const ROTATION_SPEED = 5;
 const DEFAULT_ANGLE = 0;
 const DEFAULT_IMAGE_SRC = '/img/tank.png';
@@ -44,6 +45,21 @@ export default class Tank {
         context.drawImage(this.image, this.pos_x, this.pos_y);
     }
 
+    move(){
+        if(this.speed < MAX_SPEED){
+            this.speed += 0.5;
+        }
+        return this.speed;
+    }
+
+    decelerate(){
+        while(this.speed > SPEED){
+            this.speed  = this.speed * 0.75;
+        }
+        if(this.speed < SPEED){
+            this.speed = SPEED;
+        }
+    }
     
     
 }
