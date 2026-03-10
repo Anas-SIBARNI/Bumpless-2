@@ -40,8 +40,24 @@ export default class Tank {
     }
 
     render(context: CanvasRenderingContext2D) {
-        context.clearRect(this.pos_x, this.pos_y, this.width, this.height);
-        context.drawImage(this.image, this.pos_x, this.pos_y);
+        // Sauvegarder l'état actuel du canvas
+        context.save();
+
+        // Déplacer l'origine du canvas au centre du tank
+        context.translate(this.pos_x + this.width / 2, this.pos_y + this.height / 2);
+
+        // Appliquer la rotation
+        context.rotate(this.angle);
+
+        // Dessiner l'image du tank, en ajustant ses coordonnées car l'origine est maintenant au centre
+        context.drawImage(
+            this.image,
+            -this.width / 2, // Ajuster X
+            -this.height / 2, // Ajuster Y
+        );
+
+        // Restaurer l'état précédent du canvas
+        context.restore();
     }
 
     

@@ -74,6 +74,12 @@ export default class GameView extends View {
 			// appliquer la position
 			this.tank.pos_x = newX;
 			this.tank.pos_y = newY;
+
+			const tankCenterX = this.tank.pos_x + this.tank.width / 2;
+            const tankCenterY = this.tank.pos_y + this.tank.height / 2;
+
+            this.tank.angle = Math.atan2(mouse.y - tankCenterY, mouse.x - tankCenterX) + Math.PI / 2;
+
 		}
 
     }
