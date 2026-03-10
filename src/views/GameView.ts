@@ -15,9 +15,18 @@ export default class GameView extends View {
 	gameCanvas: HTMLCanvasElement;
 	gameContext: CanvasRenderingContext2D;
 	controlSwitch: HTMLButtonElement;
+	gameTimer: HTMLElement;
+	startTime: number;
+	elapsedTime: number; // temps écoulé en secondes
+
 
 	constructor(element: HTMLElement) {
 		super(element);
+
+		// TIMER
+		this.gameTimer = this.element.querySelector<HTMLSpanElement>("#gameTimer")!;
+		this.startTime = 0;
+		this.elapsedTime = 0;
 
 		this.gameCanvas = this.element.querySelector<HTMLCanvasElement>('.gameCanvas')!;
 		this.gameContext = this.gameCanvas.getContext('2d')!;
@@ -40,6 +49,11 @@ export default class GameView extends View {
 	}
 
 	private gameLoop = () => {
+		// TIMER
+		const now = performance.now();
+		this.elapsedTime = Math.round((now - this.startTime) / 1000);
+		this.gameTimer.textContent = `Timer : ${this.elapsedTime}s`;
+
 		this.draw();
 		this.moveTank();
 		requestAnimationFrame(this.gameLoop);
@@ -53,6 +67,12 @@ export default class GameView extends View {
 
 	show(){
 		super.show();
+
+		// TIMER
+		this.elapsedTime = 0; // reset le chrono
+		this.startTime = performance.now();
+		this.gameTimer.textContent = "Test "
+		
 		requestAnimationFrame(this.gameLoop);
 	}
 
@@ -102,8 +122,13 @@ export default class GameView extends View {
 		if(mode === "mouse"){
 			this.moveMouse();
 		}
-
     }
+	hide() {
+		super.hide();
+		this.gameTimer.textContent = '';
+		this.startTime = 0;
+		this.elapsedTime = 0;
+	}
 
 	moveMouse(){
 		let newX = this.tank.pos_x + (mouse.x - this.tank.pos_x) * 0.05;
