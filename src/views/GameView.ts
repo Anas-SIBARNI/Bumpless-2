@@ -58,13 +58,43 @@ export default class GameView extends View {
 
 	moveTank(){
     	if(mode === "keyboard"){
+			let active:boolean = false;
 			if(keys.ArrowRight || keys.ArrowDown || keys.ArrowUp || keys.ArrowLeft){
-				if(keys.ArrowRight) if(this.tank.pos_x + 100 < this.gameCanvas.width) this.tank.pos_x += this.tank.move();
-				if(keys.ArrowLeft) if(this.tank.pos_x > 0) this.tank.pos_x -= this.tank.move();
-
-				if(keys.ArrowUp) if(this.tank.pos_y > 0) this.tank.pos_y -= this.tank.move();
-				if(keys.ArrowDown) if(this.tank.pos_y + 100 < this.gameCanvas.height) this.tank.pos_y += this.tank.move();
+				if(keys.ArrowRight) if(this.tank.pos_x + 100 < this.gameCanvas.width) {
+					if(active) {
+						this.tank.pos_x += this.tank.speed;
+					}else{
+						this.tank.pos_x += this.tank.move();
+					}
+					active = true;
+				}
+				if(keys.ArrowLeft) if(this.tank.pos_x > 0){ 
+					if(active) {
+						this.tank.pos_x -= this.tank.speed;
+					}else{
+						this.tank.pos_x -= this.tank.move();
+					}
+					active = true
+				
+				}
+				if(keys.ArrowUp) if(this.tank.pos_y > 0) {
+					if(active) {
+						this.tank.pos_y -= this.tank.speed;
+					}else{
+						this.tank.pos_y -= this.tank.move();
+					}
+					active = true; 
+				}
+				if(keys.ArrowDown) if(this.tank.pos_y + 100 < this.gameCanvas.height){ 
+					if(active) {
+						this.tank.pos_y += this.tank.speed;
+					}else{
+						this.tank.pos_y += this.tank.move();
+					}
+					active = true;
+				}
 			}else{
+				active = false;
 				this.tank.decelerate();
 			}
 

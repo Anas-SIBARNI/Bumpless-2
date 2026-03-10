@@ -47,7 +47,7 @@ export default class Tank {
 
     move(){
         if(this.speed < MAX_SPEED){
-            this.speed += 0.5;
+            this.speed += 0.25;
         }
         return this.speed;
     }
