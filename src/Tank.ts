@@ -14,8 +14,6 @@ export default class Tank {
     rotation_speed: number;
     angle: number;
 
-
-
     image: HTMLImageElement; // image du tank
     width: number;
     height: number;

@@ -5,6 +5,8 @@ import { keys } from '../game.ts';
 let mouse = { x: 0, y: 0 };
 let mode = "keyboard";
 
+const DEFAULT_USERNAME = "Joueur1";
+
 export default class GameView extends View {
 	/**
 	 * Page de jeu
@@ -18,10 +20,13 @@ export default class GameView extends View {
 	gameTimer: HTMLElement;
 	startTime: number;
 	elapsedTime: number; // temps écoulé en secondes
+	userName: string;
 
 
 	constructor(element: HTMLElement) {
 		super(element);
+
+		this.userName = DEFAULT_USERNAME;
 
 		// TIMER
 		this.gameTimer = this.element.querySelector<HTMLSpanElement>("#gameTimer")!;
@@ -67,6 +72,16 @@ export default class GameView extends View {
 
 	show(){
 		super.show();
+
+		this.userName = // récupère le nom de l'utilisateur
+		// soit depuis le sessionStorage
+		sessionStorage.getItem('userName') ||
+		// soit depuis la popup de prompt
+		window.prompt('Veuillez entrer votre pseudo', '') || 
+		// soit username par défaut
+		DEFAULT_USERNAME;
+
+		// this.element.querySelector<HTMLSpanElement>('#pseudo')!.textContent = this.userName;
 
 		// TIMER
 		this.elapsedTime = 0; // reset le chrono
