@@ -80,7 +80,7 @@ export default class Tank {
     }
     
     speedBonus(amount: number) {
-        throw new Error("Method not implemented.");
+        this.speed += amount;
     }
     
 }
