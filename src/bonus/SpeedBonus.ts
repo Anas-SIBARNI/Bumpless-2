@@ -1,7 +1,7 @@
 import type Tank from "../Tank";
 import Bonus from "./Bonus";
 
-const DEFAULT_AMOUNT = 1;
+export const DEFAULT_AMOUNT = 1;
 
 export default class SpeedBonus extends Bonus {
     amount: number; // incrément tank.speed avec amount

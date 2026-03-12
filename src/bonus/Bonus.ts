@@ -8,7 +8,7 @@ export default class Bonus {
     pos_y: number;
     angle: number;
 
-    image: HTMLImageElement; // image du tank
+    image: HTMLImageElement | null; // image du tank
     width: number;
     height: number;
 
@@ -17,15 +17,17 @@ export default class Bonus {
         this.pos_y = initial_y;
         this.angle = DEFAULT_ANGLE;
 
-        this.image = new Image();
-        this.image.src = imageSrc ? imageSrc : DEFAULT_IMAGE_SRC;
+        this.image = typeof Image != 'undefined' ? new Image() : null;
+        if(this.image) this.image.src = imageSrc ? imageSrc : DEFAULT_IMAGE_SRC;
         this.width = 0;
         this.height = 0;
 
-        this.image.onload = () => {
-            this.width = this.image.naturalWidth;
-            this.height = this.image.naturalHeight;
-        };
+        if(this.image){
+            this.image.onload = () => {
+                this.width = this.image!.naturalWidth;
+                this.height = this.image!.naturalHeight;
+            };
+        }
 
     }
 
@@ -41,7 +43,7 @@ export default class Bonus {
 
         // Dessiner l'image du bonus, en ajustant ses coordonnées car l'origine est maintenant au centre
         context.drawImage(
-            this.image,
+            this.image!,
             -this.width / 2, // Ajuster X
             -this.height / 2, // Ajuster Y
         );
