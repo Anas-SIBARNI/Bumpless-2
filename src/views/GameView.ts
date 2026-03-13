@@ -2,6 +2,7 @@ import Tank from '../Tank.ts';
 import View from './View.ts';
 
 import { keys } from '../game.ts';
+import BonusManager from '../bonus/BonusManager.ts';
 let mouse = { x: 0, y: 0 };
 let mode = "keyboard";
 
@@ -22,11 +23,15 @@ export default class GameView extends View {
 	elapsedTime: number; // temps écoulé en secondes
 	userName: string;
 
+	bonusManager: BonusManager;
+
 
 	constructor(element: HTMLElement) {
 		super(element);
 
 		this.userName = DEFAULT_USERNAME;
+
+		this.bonusManager = new BonusManager();
 
 		// TIMER
 		this.gameTimer = this.element.querySelector<HTMLSpanElement>("#gameTimer")!;
@@ -61,6 +66,7 @@ export default class GameView extends View {
 
 		this.draw();
 		this.moveTank();
+		this.bonusManager.update(this.gameContext);
 		requestAnimationFrame(this.gameLoop);
 	}
 
@@ -72,6 +78,8 @@ export default class GameView extends View {
 
 	show(){
 		super.show();
+
+		this.bonusManager.showRandomBonus(this.gameCanvas.width, this.gameCanvas.height);
 
 		this.userName = // récupère le nom de l'utilisateur
 		// soit depuis le sessionStorage

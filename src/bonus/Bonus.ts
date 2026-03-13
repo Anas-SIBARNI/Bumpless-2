@@ -1,9 +1,11 @@
+import type Tank from "../Tank";
 
 
 const DEFAULT_ANGLE = 0;
 const DEFAULT_IMAGE_SRC = '/img/tank.png';
 
 export default class Bonus {
+    
     pos_x: number;
     pos_y: number;
     angle: number;
@@ -52,4 +54,7 @@ export default class Bonus {
         context.restore();
     }
 
+    bonusEffect(tank: Tank) {
+        throw new Error('Méthode à définir dans les bonus qui extends class Bonus.');
+    }
 }

@@ -10,7 +10,7 @@ export default class SpeedBonus extends Bonus {
         this.amount = DEFAULT_AMOUNT;
     }
 
-    speedBonus(tank: Tank){
+    bonusEffect(tank: Tank){
         tank.speedBonus(this.amount);
     }
 }
