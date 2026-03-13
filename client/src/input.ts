@@ -2,12 +2,7 @@ document.onkeydown = handleKeyDown;
 document.onkeyup = handleKeyUp;
 
 
-export const keys = {
-    ArrowRight: false,
-    ArrowLeft: false,
-    ArrowUp: false,
-    ArrowDown: false
-};
+import { keys } from '../../common/variables.ts';
 
 function handleKeyDown(event: KeyboardEvent) {
     console.log(event.code);

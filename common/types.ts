@@ -1,4 +1,4 @@
-import type View from "./views/View";
+import type View from "../client/src/views/View";
 
 export default interface Route {
     path: string;

@@ -1,6 +1,6 @@
 import HomeView from './views/HomeView.ts'
 import ScoresView from './views/ScoresView.ts';
-
+import './style.css'; 
 import Router from './Router.ts';
 import CreditsView from './views/CreditsView.ts';
 import RejouerView from './views/RejouerView.ts';

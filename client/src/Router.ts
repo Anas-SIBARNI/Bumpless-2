@@ -1,4 +1,4 @@
-import type Route from './types';
+import type Route from '../../common/types';
 /**
  * Classe Router qui permet de gérer la navigation dans l'application sans rechargement de page.
  * (Single Page Application)
