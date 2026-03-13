@@ -5,7 +5,9 @@ import Router from './Router.ts';
 import CreditsView from './views/CreditsView.ts';
 import RejouerView from './views/RejouerView.ts';
 import GameView from './views/GameView.ts';
+import { io } from 'socket.io-client';
 
+const socket = io(window.location.hostname + ':8000');
 const homeView = new HomeView(document.querySelector(".view.accueil")!);
 const scoresView = new ScoresView(document.querySelector(".view.scores")!);
 const creditsView = new CreditsView(document.querySelector(".view.credits")!);
@@ -37,4 +39,8 @@ Router.navigate(window.location.pathname, true);
 // gestion des boutons précédent/suivant du navigateur (History API)
 window.onpopstate = () => Router.navigate(document.location.pathname, true);
 
-let timer: number = 0;
+
+
+socket.on("newMessageServerClient", (message) => {
+	message.push(message);
+});
