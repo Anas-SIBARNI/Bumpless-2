@@ -1,56 +1,51 @@
 import View from './View.ts';
-
-import { mouse } from '../../../common/variables.ts';
+import { socket } from '../main.ts';
+import {initInputs} from "../input.ts";
 
 const DEFAULT_USERNAME = "Joueur1";
 
 export default class GameView extends View {
-	/**
-	 * Page de jeu
-	 * @param {Element} element balise HTML dans laquelle la vue peut s'afficher
-	 */
-
 	gameCanvas: HTMLCanvasElement;
 	gameContext: CanvasRenderingContext2D;
 	controlSwitch: HTMLButtonElement;
 	gameTimer: HTMLElement;
 
-
+	players: Record<string, { x: number, y: number }> = {};
+	tankImage: HTMLImageElement;
 
 	constructor(element: HTMLElement) {
 		super(element);
-		// TIMER
+
 		this.gameTimer = this.element.querySelector<HTMLSpanElement>("#gameTimer")!;
 		this.gameCanvas = this.element.querySelector<HTMLCanvasElement>('.gameCanvas')!;
 		this.gameContext = this.gameCanvas.getContext('2d')!;
 		this.controlSwitch = this.element.querySelector<HTMLButtonElement>('.controlSwitch')!;
-		this.gameCanvas.addEventListener('mousemove', (e:MouseEvent) => {
-			mouse.x = e.offsetX;
-			mouse.y = e.offsetY;
-		})
 
-	}
+		this.tankImage = new Image();
+		this.tankImage.src = 'assets/image/Tank/player1_step1.png';
 
-	private draw() {
-		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
-		// this.tank.render(this.gameContext);
+		socket.on('gameState', (serverPlayers) => {
+			this.players = serverPlayers;
+		});
+
 		requestAnimationFrame(this.draw);
 	}
 
-	show(){
-		super.show();
-		// soit depuis le sessionStorage
-		sessionStorage.getItem('userName') ||
-		// soit depuis la popup de prompt
-		window.prompt('Veuillez entrer votre pseudo', '') || 
-		// soit username par défaut
-		DEFAULT_USERNAME;
+	private draw = () => {
+		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
 
-		// this.element.querySelector<HTMLSpanElement>('#pseudo')!.textContent = this.userName;
-		
-		
+		for (const id in this.players) {
+			const player = this.players[id];
+			this.gameContext.drawImage(this.tankImage, player.x, player.y, 112, 112);
+		}
+
+		requestAnimationFrame(this.draw);
 	}
 
-	
-
+	show() {
+		super.show();
+		const userName = sessionStorage.getItem('userName') || window.prompt('Veuillez entrer votre pseudo', '') || DEFAULT_USERNAME;
+		socket.emit('playerJoin', userName);
+		initInputs();
+	}
 }
