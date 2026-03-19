@@ -3,9 +3,7 @@ const SPEED = 1;
 const MAX_SPEED = 20;
 const ROTATION_SPEED = 5;
 
-// Valeurs par défaut du canvas (à adapter selon ton jeu)
-const CANVAS_WIDTH = 1024;
-const CANVAS_HEIGHT = 768;
+const DEFAULT_ANGLE = 0;
 
 export default class Tank {
     durability: number;
@@ -13,10 +11,12 @@ export default class Tank {
     pos_x: number;
     pos_y: number;
     rotation_speed: number;
+    angle: number;
 
-    // Nouveaux attributs pour stocker l'input du client
-    vectorX: number = 0;
-    vectorY: number = 0;
+
+
+    width: number;
+    height: number;
 
     constructor(initial_x: number, initial_y: number) {
         this.durability = MAX_DURABILITY;
@@ -24,12 +24,12 @@ export default class Tank {
         this.pos_x = initial_x;
         this.pos_y = initial_y;
         this.rotation_speed = ROTATION_SPEED;
+        this.angle = DEFAULT_ANGLE;
+        this.width = 50;
+        this.height = 50;
     }
 
-    setDirection(x: number, y: number) {
-        this.vectorX = x;
-        this.vectorY = y;
-    }
+
 
     move() {
         if (this.speed < MAX_SPEED) {
@@ -47,16 +47,16 @@ export default class Tank {
     }
 
     moveTank() {
-        if (this.vectorX !== 0 || this.vectorY !== 0) {
-            this.move();
-            this.pos_x += this.vectorX * this.speed;
-            this.pos_y += this.vectorY * this.speed;
-        } else {
-            this.decelerate();
-        }
+        // if (this.vectorX !== 0 || this.vectorY !== 0) {
+        //     this.move();
+        //     this.pos_x += this.vectorX * this.speed;
+        //     this.pos_y += this.vectorY * this.speed;
+        // } else {
+        //     this.decelerate();
+        // }
 
-        // Limites du canvas
-        this.pos_x = Math.max(0, Math.min(CANVAS_WIDTH - 100, this.pos_x));
-        this.pos_y = Math.max(0, Math.min(CANVAS_HEIGHT - 100, this.pos_y));
+        // // Limites du canvas
+        // this.pos_x = Math.max(0, Math.min(CANVAS_WIDTH - 100, this.pos_x));
+        // this.pos_y = Math.max(0, Math.min(CANVAS_HEIGHT - 100, this.pos_y));
     }
 }

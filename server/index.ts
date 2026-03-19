@@ -21,25 +21,25 @@ const game = new Game();
 
 io.on('connection', socket => {
     console.log(`Nouvelle connexion du client ${socket.id}`);
+
     socket.on('playerJoin', (username) => {
         console.log(`${username} a rejoint le jeu !`);
-        game.addPlayer(socket.id);
+        game.newPlayer();
     });
-    socket.on('playerDirection', (vector) => {
-        console.log(`${vector.x} ${vector.y}`);
-        game.updatePlayerDirection(socket.id, vector);
-    });
+    
     socket.on('disconnect', () => {
         console.log(`Déconnexion du client ${socket.id}`);
-        game.removePlayer(socket.id);
     });
 });
 
 // Boucle de jeu côté serveur (Tick Rate : ~60 FPS)
 setInterval(() => {
-    // Fait bouger tous les tanks et récupère leurs coordonnées
-    const gameState = game.update();
 
-    // Envoie les nouvelles coordonnées à TOUS les clients connectés
-    io.emit('gameState', gameState);
+    updateTank();
+
 }, 1000 / 60);
+
+export default function updateTank(){
+    if(game.tank)
+        io.emit("tankUpdate", game.tank);
+}

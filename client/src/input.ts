@@ -2,19 +2,9 @@ import { keys } from '../../common/variables.ts';
 import { socket } from './main.ts';
 
 
-let lastVector = { x: 0, y: 0 };
 
-function emitDirectionVector() {
-    let x = 0;
-    let y = 0;
-
-    if (keys.ArrowUp) y -= 1;
-    if (keys.ArrowDown) y += 1;
-    if (keys.ArrowLeft) x -= 1;
-    if (keys.ArrowRight) x += 1;
-    lastVector = { x, y };
-    console.log(lastVector);
-    socket.emit('playerDirection', lastVector);
+function emitKeysPressed() {
+    socket.emit('keysPressed', keys);
 }
 
 function handleKeyDown(event: KeyboardEvent) {
@@ -38,7 +28,7 @@ function handleKeyDown(event: KeyboardEvent) {
         default:
             return;
     }
-    emitDirectionVector();
+    emitKeysPressed();
 }
 
 function handleKeyUp(event: KeyboardEvent) {
@@ -63,8 +53,9 @@ function handleKeyUp(event: KeyboardEvent) {
             return;
     }
 
-    emitDirectionVector();
+    emitKeysPressed();
 }
+
 export function initInputs() {
     document.onkeydown = handleKeyDown;
     document.onkeyup = handleKeyUp;
