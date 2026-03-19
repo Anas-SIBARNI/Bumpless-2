@@ -1,59 +1,65 @@
-import { keys } from '../../common/variables.ts';
+import type { Direction } from '../../common/types.ts';
 import { socket } from './main.ts';
 
 
+const direction : Direction = {
+    right: false,
+    left: false,
+    up: false,
+    down: false
+}
 
-function emitKeysPressed() {
-    socket.emit('keysPressed', keys);
+function emitDirection() {
+    socket.emit('directionUpdate', direction);
 }
 
 function handleKeyDown(event: KeyboardEvent) {
     switch (event.code) {
         case "ArrowRight":
         case "KeyD":
-            keys.ArrowRight = true;
+            direction.right = true;
             break;
         case "ArrowLeft":
         case "KeyA":
-            keys.ArrowLeft = true;
+            direction.left = true;
             break;
         case "ArrowUp":
         case "KeyW":
-            keys.ArrowUp = true;
+            direction.up = true;
             break;
         case "ArrowDown":
         case "KeyS":
-            keys.ArrowDown = true;
+            direction.down = true;
             break;
         default:
             return;
     }
-    emitKeysPressed();
+    emitDirection();
 }
 
 function handleKeyUp(event: KeyboardEvent) {
     switch (event.code) {
         case "ArrowRight":
         case "KeyD":
-            keys.ArrowRight = false;
+            direction.right = false;
             break;
         case "ArrowLeft":
         case "KeyA":
-            keys.ArrowLeft = false;
+            direction.left = false;
             break;
         case "ArrowUp":
         case "KeyW":
-            keys.ArrowUp = false;
+            direction.up = false;
             break;
         case "ArrowDown":
         case "KeyS":
-            keys.ArrowDown = false;
+            direction.down = false;
             break;
         default:
             return;
     }
 
-    emitKeysPressed();
+    emitDirection();
 }
 
 export function initInputs() {

@@ -50,7 +50,6 @@ export default class GameView extends View {
 	}
 
 	render(tank: Tank){
-		
 		this.gameContext.save();
 
         // Déplacer l'origine du canvas au centre du tank
@@ -69,9 +68,6 @@ export default class GameView extends View {
         // Restaurer l'état précédent du canvas
         this.gameContext.restore();
 	}
-
-
-
 }
 
 

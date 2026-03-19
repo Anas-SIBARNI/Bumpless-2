@@ -1,7 +1,14 @@
 import type View from "../client/src/views/View";
 
-export default interface Route {
+export interface Route {
     path: string;
     view: View;
     title: string
 }
+
+export interface Direction {
+    right: boolean,
+    left: boolean,
+    up: boolean,
+    down: boolean
+};

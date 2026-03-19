@@ -2,6 +2,7 @@ import http from 'http';
 import { Server as IOServer } from 'socket.io';
 import { env } from 'node:process';
 import Game from './Game.ts'; // Import de la logique de jeu
+import type { Direction } from '../common/types.ts';
 
 const port = 8000;
 
@@ -30,6 +31,12 @@ io.on('connection', socket => {
     socket.on('disconnect', () => {
         console.log(`Déconnexion du client ${socket.id}`);
     });
+
+    socket.on('directionUpdate', (direction) => {
+        console.log("direction serveur :", direction);
+    });
+
+    
 });
 
 // Boucle de jeu côté serveur (Tick Rate : ~60 FPS)
