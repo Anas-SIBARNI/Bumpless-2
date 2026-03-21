@@ -1,7 +1,7 @@
 import Tank from "../common/Tank.ts";
 import type { Direction } from "../common/types.ts";
 import {BaseEnemy} from "../common/BaseEnemy.ts";
-import {CANVAS_HEIGHT, CANVAS_WIDTH} from "../common/variables.ts";
+import {CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE} from "../common/variables.ts";
 
 export default class Game {
 	tank: Tank | null;
@@ -43,7 +43,7 @@ export default class Game {
 		if (this.tank) {
 			this.tank.moveTank(this.currentDirection);
 		}
-		if (currentTime - this.lastSpawnTime > 1000) {
+		if (currentTime - this.lastSpawnTime > SPAWN_RATE) {
 			this.spawnEnemy();
 			this.lastSpawnTime = currentTime;
 		}
