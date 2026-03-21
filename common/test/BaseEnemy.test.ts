@@ -1,0 +1,79 @@
+import assert from "node:assert";
+import { BaseEnemy } from "../BaseEnemy.ts";
+import {describe , it} from "node:test";
+
+describe("BaseEnemy", () => {
+    describe("Initialisation", () => {
+        it("devrait initialiser l'ennemi avec les bonnes valeurs", () => {
+            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
+
+            assert.equal(enemy.id, "test_enemy_1");
+            assert.equal(enemy.x, 100);
+            assert.equal(enemy.y, 200);
+            assert.equal(enemy.hp, 2);
+            assert.equal(enemy.isDead, false);
+            assert.equal(enemy.vx, 0);
+            assert.equal(enemy.vy, 0);
+        });
+    });
+
+    describe("Déplacement (update)", () => {
+        it("devrait mettre à jour la position en fonction de la vélocité et du deltaTime", () => {
+            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
+            enemy.vx = 50;
+            enemy.vy = -10;
+
+            enemy.update(0.5);
+
+            assert.equal(enemy.x, 125);
+            assert.equal(enemy.y, 195);
+        });
+
+        it("ne devrait pas bouger si l'ennemi est mort", () => {
+            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
+            enemy.vx = 50;
+            enemy.die();
+            enemy.update(1);
+
+            assert.equal(enemy.x, 100);
+        });
+    });
+
+    describe("Système de dégâts (takeDamage & die)", () => {
+        it("devrait réduire les points de vie", () => {
+            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
+            enemy.takeDamage(1);
+
+            assert.equal(enemy.hp, 1);
+            assert.equal(enemy.isDead, false);
+        });
+
+        it("devrait mourir et bloquer les HP à 0 si les dégâts sont fatals", () => {
+            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
+            enemy.takeDamage(5);
+
+            assert.equal(enemy.hp, 0);
+            assert.equal(enemy.isDead, true);
+        });
+
+        it("ne devrait pas prendre de dégâts s'il est déjà mort", () => {
+            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
+            enemy.die();
+            enemy.takeDamage(1);
+
+            assert.equal(enemy.hp, 2);
+        });
+    });
+
+    describe("Hitbox (getHitbox)", () => {
+        it("devrait calculer la bonne hitbox centrée sur l'ennemi", () => {
+            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
+            const hitbox = enemy.getHitbox();
+
+            assert.equal(hitbox.minX, 85);
+            assert.equal(hitbox.maxX, 115);
+            assert.equal(hitbox.minY, 185);
+            assert.equal(hitbox.maxY, 215);
+        });
+    });
+});
