@@ -11,7 +11,7 @@ export interface Direction {
     left: boolean,
     up: boolean,
     down: boolean
-};
+}
 
 export interface Hitbox {
     minX: number;
