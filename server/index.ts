@@ -42,9 +42,9 @@ io.on('connection', socket => {
     setInterval(() => {
     game.update();
     updateTank();
+    io.emit("enemiesUpdate", game.ennemies);
     }, 1000 / 60);
-
     export default function updateTank(){
-    if(game.tank)
-        io.emit("tankUpdate", game.tank);
+        if(game.tank)
+            io.emit("tankUpdate", game.tank);
     }
