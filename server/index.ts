@@ -1,8 +1,7 @@
 import http from 'http';
 import { Server as IOServer } from 'socket.io';
 import { env } from 'node:process';
-import Game from './Game.ts'; // Import de la logique de jeu
-import type { Direction } from '../common/types.ts';
+import Game from './Game.ts'; 
 
 const port = 8000;
 
@@ -33,13 +32,14 @@ io.on('connection', socket => {
     });
 
     socket.on('directionUpdate', (direction) => {
-        console.log("direction serveur :", direction);
+        // console.log("direction serveur :", direction);
+        game.moveTank(direction);
     });
 
     
 });
 
-// Boucle de jeu côté serveur (Tick Rate : ~60 FPS)
+// Boucle de jeu côté serveur ~60 FPS
 setInterval(() => {
 
     updateTank();

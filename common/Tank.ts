@@ -1,3 +1,6 @@
+import type { Direction } from "./types.ts";
+import { CANVAS_WIDTH, CANVAS_HEIGHT } from "./variables.ts";
+
 const MAX_DURABILITY = 100;
 const SPEED = 1;
 const MAX_SPEED = 20;
@@ -31,7 +34,7 @@ export default class Tank {
 
 
 
-    move() {
+    incrementSpeed() {
         if (this.speed < MAX_SPEED) {
             this.speed += 0.25;
         }
@@ -46,17 +49,27 @@ export default class Tank {
         }
     }
 
-    moveTank() {
-        // if (this.vectorX !== 0 || this.vectorY !== 0) {
-        //     this.move();
-        //     this.pos_x += this.vectorX * this.speed;
-        //     this.pos_y += this.vectorY * this.speed;
-        // } else {
-        //     this.decelerate();
-        // }
+    moveTank(direction: Direction) {
+        if(direction.right) if(this.pos_x + this.width < CANVAS_WIDTH) {
+            this.pos_x += this.speed;
+            this.incrementSpeed();
+        }
 
-        // // Limites du canvas
-        // this.pos_x = Math.max(0, Math.min(CANVAS_WIDTH - 100, this.pos_x));
-        // this.pos_y = Math.max(0, Math.min(CANVAS_HEIGHT - 100, this.pos_y));
+        if(direction.left) if(this.pos_x > 0) {
+            this.pos_x -= this.speed;
+            this.incrementSpeed();
+        }
+
+        if(direction.up) if(this.pos_y > 0) {
+            this.pos_y -= this.speed;
+            this.incrementSpeed();
+        }
+
+        if(direction.down) if(this.pos_y + this.height < CANVAS_HEIGHT) {
+            this.pos_y += this.speed;
+            this.incrementSpeed();
+        }
+
+
     }
 }
