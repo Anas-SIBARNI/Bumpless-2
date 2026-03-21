@@ -32,21 +32,19 @@ io.on('connection', socket => {
     });
 
     socket.on('directionUpdate', (direction) => {
-        // console.log("direction serveur :", direction);
-        game.moveTank(direction);
+        game.updateDirection(direction);
     });
 
-    
-});
 
-// Boucle de jeu côté serveur ~60 FPS
-setInterval(() => {
+    });
 
+    // Boucle de jeu côté serveur ~60 FPS
+    setInterval(() => {
+    game.update();
     updateTank();
+    }, 1000 / 60);
 
-}, 1000 / 60);
-
-export default function updateTank(){
+    export default function updateTank(){
     if(game.tank)
         io.emit("tankUpdate", game.tank);
-}
+    }
