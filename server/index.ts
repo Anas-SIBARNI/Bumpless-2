@@ -36,15 +36,15 @@ io.on('connection', socket => {
     });
 
 
-    });
+});
 
-    // Boucle de jeu côté serveur ~60 FPS
-    setInterval(() => {
+// Boucle de jeu côté serveur ~60 FPS
+setInterval(() => {
     game.update();
     updateTank();
-    }, 1000 / 60);
+}, 1000 / 60);
 
-    export default function updateTank(){
+export default function updateTank(){
     if(game.tank)
         io.emit("tankUpdate", game.tank);
-    }
+}

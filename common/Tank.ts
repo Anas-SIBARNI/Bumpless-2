@@ -111,8 +111,8 @@ export default class Tank {
         let newY = this.pos_y + (direction.mouseY! - this.pos_y) * 0.05;
 
         // empêcher de sortir du canvas
-        newX = Math.max(0, Math.min(CANVAS_WIDTH - 100, newX));
-        newY = Math.max(0, Math.min(CANVAS_HEIGHT - 100, newY));
+        newX = Math.max(0, Math.min(CANVAS_WIDTH - this.width, newX));
+        newY = Math.max(0, Math.min(CANVAS_HEIGHT - this.height, newY));
 
         // appliquer la position
         this.pos_x = newX;

@@ -6,7 +6,9 @@ const direction : Direction = {
     right: false,
     left: false,
     up: false,
-    down: false
+    down: false,
+    mouseX: 0,
+    mouseY: 0
 }
 
 function emitDirection() {
@@ -14,9 +16,8 @@ function emitDirection() {
 }
 
 function handleKeyDown(event: KeyboardEvent) {
-    console.log("Mode clavier !");
-    delete direction.mouseX;
-    delete direction.mouseY;
+    direction.mouseX = undefined;
+    direction.mouseY = undefined;
 
     switch (event.code) {
         case "ArrowRight":
@@ -67,9 +68,13 @@ function handleKeyUp(event: KeyboardEvent) {
 }
 
 function handleMouseMove(event: MouseEvent){
-    console.log("Mode souris !");
     direction.mouseX = event.offsetX;
     direction.mouseY = event.offsetY;
+
+    direction.up = false;
+    direction.down = false;
+    direction.right = false;
+    direction.left = false;
 
     emitDirection();
 

@@ -10,7 +10,6 @@ const DEFAULT_IMAGE_SRC = '/img/tank.png';
 export default class GameView extends View {
 	gameCanvas: HTMLCanvasElement;
 	gameContext: CanvasRenderingContext2D;
-	controlSwitch: HTMLButtonElement;
 	gameTimer: HTMLElement;
 
 	tankImage : HTMLImageElement;
@@ -23,7 +22,6 @@ export default class GameView extends View {
 		this.gameTimer = this.element.querySelector<HTMLSpanElement>("#gameTimer")!;
 		this.gameCanvas = this.element.querySelector<HTMLCanvasElement>('.gameCanvas')!;
 		this.gameContext = this.gameCanvas.getContext('2d')!;
-		this.controlSwitch = this.element.querySelector<HTMLButtonElement>('.controlSwitch')!;
 
 		this.gameCanvas.width = 1024;
 		this.gameCanvas.height = 768;
