@@ -10,7 +10,14 @@ export interface Direction {
     right: boolean,
     left: boolean,
     up: boolean,
-    down: boolean,
+    down: boolean
     mouseX?: number,
     mouseY?: number
-};
+}
+
+export interface Hitbox {
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+}

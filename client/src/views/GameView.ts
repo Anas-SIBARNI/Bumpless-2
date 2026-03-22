@@ -2,10 +2,12 @@ import View from './View.ts';
 import { socket } from '../main.ts';
 import { initInputs } from "../input.ts";
 import type Tank from '../../../common/Tank.ts';
+import type { BaseEnemy } from '../../../common/BaseEnemy.ts';
+import {CANVAS_HEIGHT, CANVAS_WIDTH} from "../../../common/variables.ts";
 
 const DEFAULT_USERNAME = "Joueur1";
 const DEFAULT_IMAGE_SRC = '/img/tank.png';
-
+const ENEMY_IMAGE_SRC = '/img/tank.png';
 
 export default class GameView extends View {
 	gameCanvas: HTMLCanvasElement;
@@ -15,7 +17,9 @@ export default class GameView extends View {
 	tankImage : HTMLImageElement;
 
 	player: { x: number, y: number } | null = null;
-
+	enemyImage: HTMLImageElement;
+	currentTank: Tank | null = null;
+	currentEnemies: Array<BaseEnemy> = [];
 	constructor(element: HTMLElement) {
 		super(element);
 
@@ -23,15 +27,23 @@ export default class GameView extends View {
 		this.gameCanvas = this.element.querySelector<HTMLCanvasElement>('.gameCanvas')!;
 		this.gameContext = this.gameCanvas.getContext('2d')!;
 
-		this.gameCanvas.width = 1024;
-		this.gameCanvas.height = 768;
+		this.gameCanvas.width = CANVAS_WIDTH;
+		this.gameCanvas.height = CANVAS_HEIGHT;
 
 		this.tankImage = new Image();
 		this.tankImage.src = DEFAULT_IMAGE_SRC;
-		
+
+		this.enemyImage = new Image();
+		this.enemyImage.src = ENEMY_IMAGE_SRC;
 
 		socket.on("tankUpdate", tank => {
-			this.draw(tank);
+			this.currentTank = tank;
+			this.drawScene();
+		});
+
+		socket.on("enemiesUpdate", enemies => {
+			this.currentEnemies = enemies;
+			this.drawScene();
 		});
 	}
 
@@ -65,6 +77,42 @@ export default class GameView extends View {
 
         // Restaurer l'état précédent du canvas
         this.gameContext.restore();
+	}
+	drawScene() {
+		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
+
+		if (this.currentTank) {
+			this.renderTank(this.currentTank);
+		}
+
+		for (const enemy of this.currentEnemies) {
+			this.renderEnemy(enemy);
+		}
+	}
+
+	renderTank(tank: Tank) {
+		this.gameContext.save();
+		this.gameContext.translate(tank.pos_x + tank.width / 2, tank.pos_y + tank.height / 2);
+		this.gameContext.rotate(tank.angle);
+		this.gameContext.drawImage(
+			this.tankImage,
+			-tank.width / 2,
+			-tank.height / 2
+		);
+		this.gameContext.restore();
+	}
+
+	renderEnemy(enemy: BaseEnemy) {
+		this.gameContext.save();
+		this.gameContext.translate(enemy.x, enemy.y);
+		this.gameContext.drawImage(
+			this.enemyImage,
+			-enemy.width / 2,
+			-enemy.height / 2,
+			enemy.width,
+			enemy.height
+		);
+		this.gameContext.restore();
 	}
 }
 
