@@ -1,7 +1,7 @@
 import type { Direction } from "./types.ts";
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from "./variables.ts";
 
-const MAX_DURABILITY = 100;
+const MAX_DURABILITY = 5;
 
 const MIN_SPEED = 1;
 const MAX_SPEED = 20;
@@ -124,5 +124,9 @@ export default class Tank {
         this.angle = Math.atan2(direction.mouseY! - tankCenterY, direction.mouseX! - tankCenterX) + Math.PI / 2;
 
 
+    }
+
+    takeDamage(damage:number){
+        this.durability -= damage;
     }
 }

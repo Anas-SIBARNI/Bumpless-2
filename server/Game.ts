@@ -51,9 +51,9 @@ export default class Game {
 		for (const enemy of this.ennemies) {
 			enemy.update(deltaTime);
 		}
-
+		this.checkCollisions();
 		this.ennemies = this.ennemies.filter(enemy => {
-			const isOutOfBounds = enemy.y > CANVAS_HEIGHT + 100;
+			const isOutOfBounds = enemy.x < -100;
 			return !enemy.isDead && !isOutOfBounds;
 		});
 	}
@@ -76,6 +76,46 @@ export default class Game {
 		const enemy = new BaseEnemy(id, startX, randomY);
 		enemy.vx = -100;
 		this.ennemies.push(enemy);
+	}
+
+	checkCollisions() {
+		if (!this.tank) return;
+
+		// 1. On définit la hitbox du tank
+		// (en supposant que pos_x et pos_y représentent le coin en haut à gauche)
+		const tankHitbox = {
+			minX: this.tank.pos_x,
+			maxX: this.tank.pos_x + this.tank.width,
+			minY: this.tank.pos_y,
+			maxY: this.tank.pos_y + this.tank.height
+		};
+
+		// 2. On boucle sur tous les ennemis pour vérifier s'ils touchent le tank
+		for (const enemy of this.ennemies) {
+			if (enemy.isDead) continue; // On ignore les ennemis déjà morts
+
+			const enemyHitbox = enemy.getHitbox();
+
+			// 3. Condition de collision AABB
+			const isColliding = (
+				tankHitbox.minX < enemyHitbox.maxX &&
+				tankHitbox.maxX > enemyHitbox.minX &&
+				tankHitbox.minY < enemyHitbox.maxY &&
+				tankHitbox.maxY > enemyHitbox.minY
+			);
+
+			if (isColliding) {
+				// L'ennemi meurt
+				enemy.die();
+
+				// Le joueur perd une vie (à adapter selon votre classe Tank)
+				this.tank.takeDamage(enemy.contactDamage);
+
+					// Optionnel : Gérer la mort du joueur s'il n'a plus de vies
+					// if (this.tank.lives <= 0) { this.tank = null; /* ou game over */ }
+
+			}
+		}
 	}
 	
 }
