@@ -97,7 +97,9 @@ export default class GameView extends View {
 		this.gameContext.drawImage(
 			this.tankImage,
 			-tank.width / 2,
-			-tank.height / 2
+			-tank.height / 2,
+			tank.height,
+			tank.width
 		);
 		this.gameContext.restore();
 	}
