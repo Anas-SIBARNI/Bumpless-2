@@ -101,6 +101,7 @@ export default class Game {
 			if (isColliding) {
 				enemy.die();
 				this.tank.takeDamage(enemy.contactDamage);
+				console.log(`le joueur a ${this.tank.durability} pv` );
 
 					// Optionnel : Gérer la mort du joueur s'il n'a plus de vies
 					// if (this.tank.lives <= 0) { this.tank = null; /* ou game over */ }
