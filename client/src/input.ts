@@ -14,6 +14,10 @@ function emitDirection() {
 }
 
 function handleKeyDown(event: KeyboardEvent) {
+    console.log("Mode clavier !");
+    delete direction.mouseX;
+    delete direction.mouseY;
+
     switch (event.code) {
         case "ArrowRight":
         case "KeyD":
@@ -62,8 +66,17 @@ function handleKeyUp(event: KeyboardEvent) {
     emitDirection();
 }
 
+function handleMouseMove(event: MouseEvent){
+    console.log("Mode souris !");
+    direction.mouseX = event.offsetX;
+    direction.mouseY = event.offsetY;
+
+    emitDirection();
+
+}
+
 export function initInputs() {
     document.onkeydown = handleKeyDown;
     document.onkeyup = handleKeyUp;
-    console.log("Contrôles clavier activés !");
+    document.onmousemove = handleMouseMove;
 }

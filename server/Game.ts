@@ -29,13 +29,16 @@ export default class Game {
 
 	update() {
 		if (this.tank) {
-			this.tank.moveTank(this.currentDirection);
+			this.moveTank(this.currentDirection);
 		}
 	}
 	
 	moveTank(direction: Direction) {
 		if(this.tank)
-			this.tank.moveTank(direction);
+			if(direction.mouseX == null) // si mode clavier
+				this.tank.moveTankKeyboard(direction);
+			else
+				this.tank.moveTankMouse(direction);
 		else 
 			console.log("déplacement impossible tank non instancié !");
 	}

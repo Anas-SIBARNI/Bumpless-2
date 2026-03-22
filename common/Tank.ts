@@ -57,7 +57,7 @@ export default class Tank {
         }
     }
 
-    moveTank(direction: Direction) {
+    moveTankKeyboard(direction: Direction) {
 
         if(direction.up || direction.down || direction.right || direction.left){
             // si le tank est en train de bouger accélération
@@ -101,7 +101,27 @@ export default class Tank {
                 this.pos_y += this.speed;
             }
         }
+    }
 
+    moveTankMouse(direction : Direction){
+        // si on est ici forcément mouseX et mouseY sont définis
+
+        // calcul du déplacement vers la souris
+        let newX = this.pos_x + (direction.mouseX! - this.pos_x) * 0.05;
+        let newY = this.pos_y + (direction.mouseY! - this.pos_y) * 0.05;
+
+        // empêcher de sortir du canvas
+        newX = Math.max(0, Math.min(CANVAS_WIDTH - 100, newX));
+        newY = Math.max(0, Math.min(CANVAS_HEIGHT - 100, newY));
+
+        // appliquer la position
+        this.pos_x = newX;
+        this.pos_y = newY;
+
+        const tankCenterX = this.pos_x + this.width / 2;
+        const tankCenterY = this.pos_y + this.height / 2;
+
+        this.angle = Math.atan2(direction.mouseY! - tankCenterY, direction.mouseX! - tankCenterX) + Math.PI / 2;
 
 
     }
