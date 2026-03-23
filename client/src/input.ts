@@ -1,82 +1,83 @@
-import type { Direction } from '../../common/types.ts';
+import type { MoveInfo } from '../../common/types.ts';
 import { socket } from './main.ts';
 
 
-const direction : Direction = {
-    right: false,
-    left: false,
-    up: false,
-    down: false,
+const moveInfo : MoveInfo = {
+    rotateRight: false,
+    rotateLeft: false,
+    moveForward: false,
+    moveBack: false,
+
     mouseX: 0,
     mouseY: 0
 }
 
-function emitDirection() {
-    socket.emit('directionUpdate', direction);
+function emitMoveInfo() {
+    socket.emit('moveInfoUpdate', moveInfo);
 }
 
 function handleKeyDown(event: KeyboardEvent) {
-    direction.mouseX = undefined;
-    direction.mouseY = undefined;
+    moveInfo.mouseX = undefined;
+    moveInfo.mouseY = undefined;
 
     switch (event.code) {
         case "ArrowRight":
         case "KeyD":
-            direction.right = true;
+            moveInfo.rotateRight = true;
             break;
         case "ArrowLeft":
         case "KeyA":
-            direction.left = true;
+            moveInfo.rotateLeft = true;
             break;
         case "ArrowUp":
         case "KeyW":
-            direction.up = true;
+            moveInfo.moveForward = true;
             break;
         case "ArrowDown":
         case "KeyS":
-            direction.down = true;
+            moveInfo.moveBack = true;
             break;
         default:
             return;
     }
-    emitDirection();
+    emitMoveInfo();
 }
 
 function handleKeyUp(event: KeyboardEvent) {
     switch (event.code) {
         case "ArrowRight":
         case "KeyD":
-            direction.right = false;
+            moveInfo.rotateRight = false;
             break;
         case "ArrowLeft":
         case "KeyA":
-            direction.left = false;
+            moveInfo.rotateLeft = false;
             break;
         case "ArrowUp":
         case "KeyW":
-            direction.up = false;
+            moveInfo.moveForward = false;
             break;
         case "ArrowDown":
         case "KeyS":
-            direction.down = false;
+            moveInfo.moveBack = false;
             break;
         default:
             return;
     }
 
-    emitDirection();
+    emitMoveInfo();
 }
 
 function handleMouseMove(event: MouseEvent){
-    direction.mouseX = event.offsetX;
-    direction.mouseY = event.offsetY;
+    moveInfo.mouseX = event.offsetX;
+    moveInfo.mouseY = event.offsetY;
 
-    direction.up = false;
-    direction.down = false;
-    direction.right = false;
-    direction.left = false;
+    moveInfo.rotateLeft = false;
+    moveInfo.rotateRight = false;
+    moveInfo.moveForward = false;
+    moveInfo.moveBack = false;
 
-    emitDirection();
+    emitMoveInfo();
 
 }
 

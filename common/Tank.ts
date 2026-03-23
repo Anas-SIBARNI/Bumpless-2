@@ -1,4 +1,4 @@
-import type { Direction } from "./types.ts";
+import type { MoveInfo } from "./types.ts";
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from "./variables.ts";
 
 const MAX_DURABILITY = 5;
@@ -20,7 +20,7 @@ export default class Tank {
     rotation_speed: number;
     angle: number;
 
-    lastDirection: Direction;
+    lastMoveInfo: MoveInfo;
 
     width: number;
     height: number;
@@ -35,7 +35,7 @@ export default class Tank {
         this.width = 50;
         this.height = 50;
 
-        this.lastDirection = {
+        this.lastMoveInfo = {
 			up: false,
 			down: false,
 			left: false,
@@ -57,58 +57,58 @@ export default class Tank {
         }
     }
 
-    moveTankKeyboard(direction: Direction) {
+    moveTankKeyboard(moveInfo: MoveInfo) {
 
-        if(direction.up || direction.down || direction.right || direction.left){
+        if(moveInfo.up || moveInfo.down || moveInfo.right || moveInfo.left){
             // si le tank est en train de bouger accélération
             this.accelerate();
             
-            if(direction.right && this.pos_x + this.width < CANVAS_WIDTH) {
+            if(moveInfo.right && this.pos_x + this.width < CANVAS_WIDTH) {
                 this.pos_x += this.speed;
             }
     
-            if(direction.left && this.pos_x > 0) {
+            if(moveInfo.left && this.pos_x > 0) {
                 this.pos_x -= this.speed;
             }
     
-            if(direction.up && this.pos_y > 0) {
+            if(moveInfo.up && this.pos_y > 0) {
                 this.pos_y -= this.speed;
             }
     
-            if(direction.down && this.pos_y + this.height < CANVAS_HEIGHT) {
+            if(moveInfo.down && this.pos_y + this.height < CANVAS_HEIGHT) {
                 this.pos_y += this.speed;
             }
-            this.lastDirection = direction;
+            this.lastMoveInfo = moveInfo;
         }
 
         else {
             // sinon décélération
             this.decelerate();
 
-            if(this.lastDirection.right && this.pos_x + this.width < CANVAS_WIDTH) {
+            if(this.lastMoveInfo.right && this.pos_x + this.width < CANVAS_WIDTH) {
                 this.pos_x += this.speed;
             }
     
-            if(this.lastDirection.left && this.pos_x > 0) {
+            if(this.lastMoveInfo.left && this.pos_x > 0) {
                 this.pos_x -= this.speed;
             }
     
-            if(this.lastDirection.up && this.pos_y > 0) {
+            if(this.lastMoveInfo.up && this.pos_y > 0) {
                 this.pos_y -= this.speed;
             }
     
-            if(this.lastDirection.down && this.pos_y + this.height < CANVAS_HEIGHT) {
+            if(this.lastMoveInfo.down && this.pos_y + this.height < CANVAS_HEIGHT) {
                 this.pos_y += this.speed;
             }
         }
     }
 
-    moveTankMouse(direction : Direction){
+    moveTankMouse(moveInfo : MoveInfo){
         // si on est ici forcément mouseX et mouseY sont définis
 
         // calcul du déplacement vers la souris
-        let newX = this.pos_x + (direction.mouseX! - this.pos_x) * 0.05;
-        let newY = this.pos_y + (direction.mouseY! - this.pos_y) * 0.05;
+        let newX = this.pos_x + (moveInfo.mouseX! - this.pos_x) * 0.05;
+        let newY = this.pos_y + (moveInfo.mouseY! - this.pos_y) * 0.05;
 
         // empêcher de sortir du canvas
         newX = Math.max(0, Math.min(CANVAS_WIDTH - this.width, newX));
@@ -121,7 +121,7 @@ export default class Tank {
         const tankCenterX = this.pos_x + this.width / 2;
         const tankCenterY = this.pos_y + this.height / 2;
 
-        this.angle = Math.atan2(direction.mouseY! - tankCenterY, direction.mouseX! - tankCenterX) + Math.PI / 2;
+        this.angle = Math.atan2(moveInfo.mouseY! - tankCenterY, moveInfo.mouseX! - tankCenterX) + Math.PI / 2;
 
 
     }

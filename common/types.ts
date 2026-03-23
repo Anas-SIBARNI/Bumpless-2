@@ -8,11 +8,12 @@ export interface Route {
     title: string
 }
 
-export interface Direction {
-    right: boolean,
-    left: boolean,
-    up: boolean,
-    down: boolean
+export interface MoveInfo {
+    rotateRight: boolean,
+    rotateLeft: boolean,
+    moveForward: boolean,
+    moveBack: boolean,
+
     mouseX?: number,
     mouseY?: number
 }

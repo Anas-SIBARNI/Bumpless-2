@@ -34,7 +34,7 @@ io.on('connection', socket => {
     });
 
     socket.on('directionUpdate', (direction) => {
-        game.updateDirection(direction);
+        game.updateMoveInfo(direction);
     });
 
 
