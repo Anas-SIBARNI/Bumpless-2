@@ -24,6 +24,7 @@ export default class Rocket{
         this.vector = this.getVector(this.sender.angle);
         console.log("Rocket from " + this.sender);
         Rocket.Rockets.push(this);
+        this.limitRockets();
 
         this.width = 30;
         this.height = 30;
@@ -43,4 +44,10 @@ export default class Rocket{
         return Math.atan2(this.vector[1], this.vector[0]);
     }
 
+    limitRockets():void {
+        if(Rocket.Rockets.length > 50){
+            Rocket.Rockets.shift();
+            console.log("deleted")
+        }
+    }
 }
