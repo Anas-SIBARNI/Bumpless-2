@@ -19,7 +19,8 @@ export default class Game {
 			up: false,
 			down: false,
 			left: false,
-			right: false
+			right: false,
+			shoot: false
 		};
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;

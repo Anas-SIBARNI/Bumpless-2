@@ -7,6 +7,7 @@ const direction : Direction = {
     left: false,
     up: false,
     down: false,
+    shoot: false,
     mouseX: 0,
     mouseY: 0
 }
@@ -36,6 +37,10 @@ function handleKeyDown(event: KeyboardEvent) {
         case "KeyS":
             direction.down = true;
             break;
+        case "Space":
+        case "ShiftLeft":
+            direction.shoot = true;
+            break;
         default:
             return;
     }
@@ -60,10 +65,13 @@ function handleKeyUp(event: KeyboardEvent) {
         case "KeyS":
             direction.down = false;
             break;
+        case "Space":
+        case "ShiftLeft":
+            direction.shoot = false;
+            break;
         default:
             return;
     }
-
     emitDirection();
 }
 
