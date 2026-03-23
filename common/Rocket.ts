@@ -1,4 +1,5 @@
 import type Tank from "./Tank.ts";
+import type { Hitbox } from "./types.ts";
 
 export default class Rocket {
 
@@ -57,5 +58,14 @@ export default class Rocket {
 
     static limitLifeTime(): void {
         Rocket.ROCKETS = Rocket.ROCKETS.filter(rocket => Date.now() - rocket.spawnTime < Rocket.LIFETIME);
+    }
+
+    public getHitbox(): Hitbox {
+        return {
+            minX: this.position[0] - this.width,
+            maxX: this.position[0] + this.width,
+            minY: this.position[1] - this.height,
+            maxY: this.position[1] + this.height
+        };
     }
 }

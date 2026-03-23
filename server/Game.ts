@@ -8,6 +8,7 @@ import type Bonus from "../common/Bonus.ts";
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
 import Rocket from "../common/Rocket.ts";
+import { isColliding } from "../common/collision.ts";
 
 export default class Game {
 	tank: Tank | null;
@@ -117,14 +118,8 @@ export default class Game {
 			if (enemy.isBroken) continue;
 
 			const enemyHitbox = enemy.getHitbox();
-			const isColliding = (
-				tankHitbox.minX < enemyHitbox.maxX &&
-				tankHitbox.maxX > enemyHitbox.minX &&
-				tankHitbox.minY < enemyHitbox.maxY &&
-				tankHitbox.maxY > enemyHitbox.minY
-			);
-
-			if (isColliding) {
+			
+			if ((isColliding(tankHitbox, enemyHitbox))) {
 				enemy.break();
 				this.tank.takeDamage(enemy.contactDamage);
 				console.log(`le tank a ${this.tank.durability} durabilité` );
@@ -138,14 +133,8 @@ export default class Game {
 		for (const bonus of this.bonuses) {
 
 			const bonusHitbox = bonus.getHitbox();
-			const isColliding = (
-				tankHitbox.minX < bonusHitbox.maxX &&
-				tankHitbox.maxX > bonusHitbox.minX &&
-				tankHitbox.minY < bonusHitbox.maxY &&
-				tankHitbox.maxY > bonusHitbox.minY
-			);
 
-			if (isColliding) {
+			if ((isColliding(tankHitbox, bonusHitbox))) {
 				bonus.applyEffect(this.tank);
 				this.bonuses = this.bonuses.filter(bonusItem => bonusItem !== bonus); // retirer le bonus de la liste des  bonuses
 				console.log(`le tank a touché un BONUS !` );
