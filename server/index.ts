@@ -18,6 +18,7 @@ httpServer.listen(port, () => {
 
 const io = new IOServer(httpServer, { cors: { origin: true } });
 const game = new Game();
+let gameStarted: boolean = false;
 
 io.on('connection', socket => {
     console.log(`Nouvelle connexion du client ${socket.id}`);
@@ -25,8 +26,9 @@ io.on('connection', socket => {
     socket.on('playerJoin', (username) => {
         console.log(`${username} a rejoint le jeu !`);
         game.newPlayer();
+        gameStarted = true;
     });
-    
+
     socket.on('disconnect', () => {
         console.log(`Déconnexion du client ${socket.id}`);
     });
@@ -38,26 +40,15 @@ io.on('connection', socket => {
 
 });
 
+
 // Boucle de jeu côté serveur ~60 FPS
 setInterval(() => {
-    
-    game.update();
+    if (gameStarted) {
+        game.update();
 
-    io.emit("gameUpdate", game);
-    
+        io.emit("gameUpdate", game);
+    }
+
 }, 1000 / 60);
-
-
-// io.emit("enemiesUpdate", game.ennemies);
-
-// function updateTank(){
-//     if(game.tank)
-//         io.emit("tankUpdate", game.tank);
-// }
-
-// function updateBonus(){
-//     io.emit("bonusUpdate", game.bonuses);
-// }
-
 
 
