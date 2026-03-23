@@ -1,5 +1,7 @@
 import type View from "../client/src/views/View";
 
+export type BonusType = "speed" | "damage";
+
 export interface Route {
     path: string;
     view: View;
