@@ -123,7 +123,10 @@ export default class GameView extends View {
 
 	renderEnemy(enemy: BaseEnemy) {
 		this.gameContext.save();
-		this.gameContext.translate(enemy.x, enemy.y);
+		this.gameContext.translate(enemy.position[0], enemy.position[1]);
+		const angle = Math.atan2(enemy.vector[1], enemy.vector[0]);
+		const corrected = angle + Math.PI / 2;
+		this.gameContext.rotate(corrected);
 		this.gameContext.drawImage(
 			this.enemyImage,
 			-enemy.width / 2,
@@ -137,8 +140,9 @@ export default class GameView extends View {
 	renderRocket(rocket: Rocket) {
 		this.gameContext.save();
 		const angle = Math.atan2(rocket.vector[1], rocket.vector[0]);
+		const corrected = angle - Math.PI / 2;
 		this.gameContext.translate(rocket.position[0], rocket.position[1]);
-		this.gameContext.rotate(angle);
+		this.gameContext.rotate(corrected);
 		this.gameContext.drawImage(
 			this.rocketImage,
 			rocket.width,  // dx: centré horizontalement
