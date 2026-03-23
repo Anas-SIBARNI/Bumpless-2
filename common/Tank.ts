@@ -39,7 +39,8 @@ export default class Tank {
 			up: false,
 			down: false,
 			left: false,
-			right: false
+			right: false,
+            shoot: false
 		};
     }
 
