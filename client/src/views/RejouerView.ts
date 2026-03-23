@@ -1,3 +1,4 @@
+import Router from '../Router.ts';
 import View from './View.ts';
 
 export default class RejouerView extends View {
@@ -8,6 +9,13 @@ export default class RejouerView extends View {
 	 */
 	constructor(element: HTMLElement) {
 		super(element);
+		const links = element.querySelectorAll<HTMLAnchorElement>('a');
+		links.forEach((link: HTMLAnchorElement) => {
+			link.addEventListener('click', e => {
+				e.preventDefault();
+				Router.navigate(link.pathname);
+			});
+		});
 	}
 
 }
