@@ -2,16 +2,24 @@ import View from './View.ts';
 import { socket } from '../main.ts';
 import { initInputs } from "../input.ts";
 import type Tank from '../../../common/Tank.ts';
+<<<<<<< HEAD
 import type { BaseEnemy } from '../../../common/BaseEnemy.ts';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../common/variables.ts";
 import type Bonus from '../../../common/Bonus.ts';
 import type { BonusType } from '../../../common/types.ts';
 import type { List } from 'postcss/lib/list';
 import Router from '../Router.ts';
+=======
+import { BaseEnemy } from '../../../common/BaseEnemy.ts';
+import {CANVAS_HEIGHT, CANVAS_WIDTH} from "../../../common/variables.ts";
+import type Rocket from '../../../common/Rocket.ts';
+>>>>>>> feature/projectile
 
 const DEFAULT_USERNAME = "Joueur1";
 const DEFAULT_IMAGE_SRC = '/img/tank.png';
 const ENEMY_IMAGE_SRC = '/img/tank.png';
+const ROCKET_IMAGE_SRC = 'assets/image/items/missile.png';
+
 
 export default class GameView extends View {
 	gameCanvas: HTMLCanvasElement;
@@ -22,12 +30,17 @@ export default class GameView extends View {
 
 	player: { x: number, y: number } | null = null;
 	enemyImage: HTMLImageElement;
+	rocketImage: HTMLImageElement;
 	currentTank: Tank | null = null;
 	currentEnemies: Array<BaseEnemy> = [];
+<<<<<<< HEAD
 	bonusImages: Record<BonusType, HTMLImageElement>; // https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
 	bonuses: Bonus[];
 
 
+=======
+	currentRockets: Array<Rocket> = [];
+>>>>>>> feature/projectile
 	constructor(element: HTMLElement) {
 		super(element);
 
@@ -43,6 +56,10 @@ export default class GameView extends View {
 
 		this.enemyImage = new Image();
 		this.enemyImage.src = ENEMY_IMAGE_SRC;
+		
+		this.rocketImage = new Image();
+		this.rocketImage.src = ROCKET_IMAGE_SRC;
+
 
 
 		// BONUS
@@ -70,6 +87,22 @@ export default class GameView extends View {
 
 		});
 
+<<<<<<< HEAD
+=======
+		socket.on("enemiesUpdate", enemies => {
+			this.currentEnemies = enemies;
+			this.drawScene();
+		});
+
+		socket.on("rocketsUpdate", rockets => {
+			this.currentRockets = rockets;
+			this.drawScene();
+		});
+	}
+
+	draw(tank: Tank) {
+		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
+>>>>>>> feature/projectile
 	}
 
 	show() {
@@ -109,10 +142,16 @@ export default class GameView extends View {
 			this.renderEnemy(enemy);
 		}
 
+<<<<<<< HEAD
 		// dessiner tous les bonus
 		this.bonuses.forEach(bonus => {
 			this.renderBonus(bonus);
 		})
+=======
+		this.currentRockets.forEach(rocket => this.renderRocket(rocket, this.currentEnemies[1]));
+
+		
+>>>>>>> feature/projectile
 	}
 
 	renderTank(tank: Tank) {
@@ -142,6 +181,7 @@ export default class GameView extends View {
 		this.gameContext.restore();
 	}
 
+<<<<<<< HEAD
 	renderBonus(bonus: Bonus){
 		const img: HTMLImageElement = this.bonusImages[bonus.type];
 
@@ -168,6 +208,23 @@ export default class GameView extends View {
 
 		} else console.log("problème image bonus");
 	}
+=======
+	renderRocket(rocket: Rocket, p0: BaseEnemy) {
+		this.gameContext.save();
+		const angle = Math.atan2(rocket.vector[1], rocket.vector[0]);
+		this.gameContext.translate(rocket.position[0], rocket.position[1]);
+		this.gameContext.rotate(angle);
+		this.gameContext.drawImage(
+			this.rocketImage,
+			rocket.width,  // dx: centré horizontalement
+			-rocket.height/2,     // dy: ancre au bas (pointe vers le haut)
+			rocket.width,       // dw
+			rocket.height       // dh
+		);
+		this.gameContext.restore();
+	}
+}
+>>>>>>> feature/projectile
 
 
 }

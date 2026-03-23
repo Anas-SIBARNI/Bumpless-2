@@ -12,7 +12,8 @@ export interface Direction {
     right: boolean,
     left: boolean,
     up: boolean,
-    down: boolean
+    down: boolean,
+    shoot: boolean,
     mouseX?: number,
     mouseY?: number
 }

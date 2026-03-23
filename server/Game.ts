@@ -7,6 +7,7 @@ import type Bonus from "../common/Bonus.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
+import Rocket from "../common/Rocket.ts";
 
 export default class Game {
 	tank: Tank | null;
@@ -26,7 +27,8 @@ export default class Game {
 			up: false,
 			down: false,
 			left: false,
-			right: false
+			right: false,
+			shoot: false
 		};
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;
@@ -69,17 +71,19 @@ export default class Game {
 		});
 
 		this.newBonus();
+		Rocket.Rockets.forEach(rocket => rocket.move());
 	}
 
 	
 	moveTank(direction: Direction) {
-		if(this.tank)
-			if(direction.mouseX == null) // si mode clavier
-				this.tank.moveTankKeyboard(direction);
-			else
-				this.tank.moveTankMouse(direction);
-		else 
+		if(this.tank){
+			// si mode clavier
+			if(direction.mouseX == null){this.tank.moveTankKeyboard(direction);}
+			else {this.tank.moveTankMouse(direction);}
+			if(direction.shoot){new Rocket(this.tank!);}
+		}else{
 			console.log("déplacement impossible tank non instancié !");
+		}
 	}
 
 	spawnEnemy() {
