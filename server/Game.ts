@@ -1,5 +1,5 @@
 import Tank from "../common/Tank.ts";
-import type { Direction } from "../common/types.ts";
+import type { Direction, Hitbox } from "../common/types.ts";
 import {BaseEnemy} from "../common/BaseEnemy.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
@@ -94,12 +94,19 @@ export default class Game {
 	checkCollisions() {
 		if (!this.tank) return;
 
-		const tankHitbox = {
+		const tankHitbox : Hitbox = {
 			minX: this.tank.pos_x,
 			maxX: this.tank.pos_x + this.tank.width,
 			minY: this.tank.pos_y,
 			maxY: this.tank.pos_y + this.tank.height
 		};
+		
+		this.checkCollisionsEnemies(tankHitbox);
+		
+	}
+
+	checkCollisionsEnemies(tankHitbox : Hitbox){
+		if(!this.tank) return;
 		for (const enemy of this.enemies) {
 			if (enemy.isDead) continue;
 
@@ -115,13 +122,10 @@ export default class Game {
 				enemy.break();
 				this.tank.takeDamage(enemy.contactDamage);
 				console.log(`le tank a ${this.tank.durability} durabilité` );
-
-					// Optionnel : Gérer la mort du joueur s'il n'a plus de vies
-					// if (this.tank.lives <= 0) { this.tank = null; /* ou game over */ }
-
 			}
 		}
 	}
+
 	newBonus() : boolean{
 		// return true si nouveau bonus 
 
