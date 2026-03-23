@@ -7,6 +7,7 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../common/variables.ts";
 import type Bonus from '../../../common/Bonus.ts';
 import type { BonusType } from '../../../common/types.ts';
 import type { List } from 'postcss/lib/list';
+import Router from '../Router.ts';
 
 const DEFAULT_USERNAME = "Joueur1";
 const DEFAULT_IMAGE_SRC = '/img/tank.png';
@@ -58,10 +59,15 @@ export default class GameView extends View {
 		// events server
 
 		socket.on("gameUpdate", game => {
-			this.currentTank = game.tank;
-			this.currentEnemies = game.enemies as BaseEnemy[];
-			this.bonuses = game.bonuses as Bonus[];
-			this.drawScene();
+			if(game.tank.durability <=0){
+				Router.navigate("/rejouer");
+			}else{
+				this.currentTank = game.tank;
+				this.currentEnemies = game.enemies as BaseEnemy[];
+				this.bonuses = game.bonuses as Bonus[];
+				this.drawScene();
+			}
+
 		});
 
 	}

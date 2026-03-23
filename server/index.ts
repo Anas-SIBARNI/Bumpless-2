@@ -45,7 +45,9 @@ io.on('connection', socket => {
 setInterval(() => {
     if (gameStarted) {
         game.update();
-
+        if(game.tank && game.tank.durability <= 0){
+            gameStarted = false;
+        }
         io.emit("gameUpdate", game);
     }
 

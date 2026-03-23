@@ -13,7 +13,7 @@ export class BaseEnemy {
 
     public durability: number = 2;
     public maxDurability: number = 2;
-    public contactDamage: number = 10;
+    public contactDamage: number = 1;
     public scoreValue: number = 50;
 
     public isDead: boolean = false;
