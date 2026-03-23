@@ -2,6 +2,7 @@ import http from 'http';
 import { Server as IOServer } from 'socket.io';
 import { env } from 'node:process';
 import Game from './Game.ts'; 
+import Rocket from '../common/Rocket.ts';
 
 const port = 8000;
 
@@ -43,8 +44,14 @@ setInterval(() => {
     game.update();
     updateTank();
     io.emit("enemiesUpdate", game.ennemies);
-    }, 1000 / 60);
-export default function updateTank(){
+    io.emit("rocketsUpdate", Rocket.Rockets);
+}, 1000 / 60);
+
+export function updateTank(){
     if(game.tank)
         io.emit("tankUpdate", game.tank);
+}
+
+export function updateRocket(){
+    io.emit("tankUpdate", Rocket.Rockets);
 }

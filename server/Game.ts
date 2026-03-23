@@ -2,6 +2,7 @@ import Tank from "../common/Tank.ts";
 import type { Direction } from "../common/types.ts";
 import {BaseEnemy} from "../common/BaseEnemy.ts";
 import {CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE} from "../common/variables.ts";
+import Rocket from "../common/Rocket.ts";
 
 export default class Game {
 	tank: Tank | null;
@@ -57,16 +58,18 @@ export default class Game {
 			const isOutOfBounds = enemy.x < -100;
 			return !enemy.isDead && !isOutOfBounds;
 		});
+		Rocket.Rockets.forEach(rocket => rocket.move());
 	}
 	
 	moveTank(direction: Direction) {
-		if(this.tank)
-			if(direction.mouseX == null) // si mode clavier
-				this.tank.moveTankKeyboard(direction);
-			else
-				this.tank.moveTankMouse(direction);
-		else 
+		if(this.tank){
+			// si mode clavier
+			if(direction.mouseX == null){this.tank.moveTankKeyboard(direction);}
+			else {this.tank.moveTankMouse(direction);}
+			if(direction.shoot){new Rocket(this.tank!);}
+		}else{
 			console.log("déplacement impossible tank non instancié !");
+		}
 	}
 
 	spawnEnemy() {
