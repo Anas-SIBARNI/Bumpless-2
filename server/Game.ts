@@ -71,7 +71,7 @@ export default class Game {
 		});
 
 		this.newBonus();
-		Rocket.Rockets.forEach(rocket => rocket.move());
+		Rocket.ROCKETS.forEach(rocket => rocket.move());
 	}
 
 	

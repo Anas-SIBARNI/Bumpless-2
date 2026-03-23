@@ -1,36 +1,40 @@
 import type Tank from "./Tank.ts";
 
+export default class Rocket {
 
-export default class Rocket{
-    /**
-     * Rocket
-    */
-   
-    static Rockets: Rocket[] = new Array<Rocket>;
+    static ROCKETS: Rocket[] = new Array<Rocket>();
     static SPEED = 5;
-    sender: Tank;
-    position:[number, number];
-    vector: [number, number];
+    static DELAY = 100; // in ms
+    static LIFETIME = 5000; // in ms
+    static MAX_NUMBER_ROCKETS = 50;
 
+    sender: Tank;
+    position: [number, number];
+    vector: [number, number];
     width: number;
     height: number;
+    spawnTime: number;
 
-    constructor(sender: Tank){
+    constructor(sender: Tank) {
+        this.spawnTime = Date.now();
         this.sender = sender;
+        this.width = 30;
+        this.height = 30;
         this.position = [
             this.sender.pos_x + this.sender.width / 2,
             this.sender.pos_y + this.sender.height / 2
         ];
         this.vector = this.getVector(this.sender.angle);
-        console.log("Rocket from " + this.sender);
-        Rocket.Rockets.push(this);
-        this.limitRockets();
 
-        this.width = 30;
-        this.height = 30;
+        if (Rocket.ROCKETS.filter(r => r.sender === this.sender && Date.now() - r.spawnTime < Rocket.DELAY).length === 0) {
+            Rocket.ROCKETS.push(this);
+        }
+
+        Rocket.limitRockets();
     }
 
     move(): void {
+        Rocket.limitLifeTime();
         this.position[0] += this.vector[0] * Rocket.SPEED;
         this.position[1] += this.vector[1] * Rocket.SPEED;
     }
@@ -44,10 +48,14 @@ export default class Rocket{
         return Math.atan2(this.vector[1], this.vector[0]);
     }
 
-    limitRockets():void {
-        if(Rocket.Rockets.length > 50){
-            Rocket.Rockets.shift();
-            console.log("deleted")
+    static limitRockets(): void {
+        if (Rocket.ROCKETS.length > Rocket.MAX_NUMBER_ROCKETS) {
+            Rocket.ROCKETS.shift();
+            console.log("deleted");
         }
+    }
+
+    static limitLifeTime(): void {
+        Rocket.ROCKETS = Rocket.ROCKETS.filter(rocket => Date.now() - rocket.spawnTime < Rocket.LIFETIME);
     }
 }

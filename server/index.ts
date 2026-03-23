@@ -52,7 +52,7 @@ setInterval(() => {
         io.emit("gameUpdate", game);
         updateTank();
         io.emit("enemiesUpdate", game.enemies);
-        io.emit("rocketsUpdate", Rocket.Rockets);
+        io.emit("rocketsUpdate", Rocket.ROCKETS);
     }
 
 }, 1000 / 60);
@@ -63,5 +63,5 @@ export function updateTank(){
 }
 
 export function updateRocket(){
-    io.emit("tankUpdate", Rocket.Rockets);
+    io.emit("tankUpdate", Rocket.ROCKETS);
 }
