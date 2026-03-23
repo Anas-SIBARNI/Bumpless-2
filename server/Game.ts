@@ -13,7 +13,7 @@ export default class Game {
 	startTime: number;
 	currentDirection: Direction;
 	enemies: BaseEnemy[];
-	bonuses: Bonus[];
+	bonuses: Array<Bonus>;
 
 	lastTime: number;
 	lastSpawnTime: number;
@@ -62,9 +62,10 @@ export default class Game {
 			enemy.update(deltaTime);
 		}
 		this.checkCollisions();
+		
 		this.enemies = this.enemies.filter(enemy => {
 			const isOutOfBounds = enemy.x < -100;
-			return !enemy.isDead && !isOutOfBounds;
+			return !enemy.isBroken && !isOutOfBounds;
 		});
 
 		this.newBonus();
@@ -100,15 +101,16 @@ export default class Game {
 			minY: this.tank.pos_y,
 			maxY: this.tank.pos_y + this.tank.height
 		};
-		
+
 		this.checkCollisionsEnemies(tankHitbox);
+		this.checkCollisionsBonus(tankHitbox);
 		
 	}
 
 	checkCollisionsEnemies(tankHitbox : Hitbox){
 		if(!this.tank) return;
 		for (const enemy of this.enemies) {
-			if (enemy.isDead) continue;
+			if (enemy.isBroken) continue;
 
 			const enemyHitbox = enemy.getHitbox();
 			const isColliding = (
@@ -122,6 +124,26 @@ export default class Game {
 				enemy.break();
 				this.tank.takeDamage(enemy.contactDamage);
 				console.log(`le tank a ${this.tank.durability} durabilité` );
+			}
+		}
+	}
+
+	checkCollisionsBonus(tankHitbox : Hitbox){
+		if(!this.tank) return;
+
+		for (const bonus of this.bonuses) {
+
+			const bonusHitbox = bonus.getHitbox();
+			const isColliding = (
+				tankHitbox.minX < bonusHitbox.maxX &&
+				tankHitbox.maxX > bonusHitbox.minX &&
+				tankHitbox.minY < bonusHitbox.maxY &&
+				tankHitbox.maxY > bonusHitbox.minY
+			);
+
+			if (isColliding) {
+				this.bonuses = this.bonuses.filter(bonusItem => bonusItem !== bonus); // retirer le bonus de la liste des  bonuses
+				console.log(`le tank a touché un BONUS !` );
 			}
 		}
 	}

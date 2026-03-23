@@ -16,7 +16,7 @@ export class BaseEnemy {
     public contactDamage: number = 1;
     public scoreValue: number = 50;
 
-    public isDead: boolean = false;
+    public isBroken: boolean = false;
 
     constructor(id: string, x: number, y: number) {
         this.id = id;
@@ -25,14 +25,14 @@ export class BaseEnemy {
     }
 
     public update(deltaTime: number): void {
-        if (this.isDead) return;
+        if (this.isBroken) return;
 
         this.x += this.vx * deltaTime;
         this.y += this.vy * deltaTime;
     }
 
     public takeDamage(amount: number): void {
-        if (this.isDead) return;
+        if (this.isBroken) return;
 
         this.durability -= amount;
 
@@ -43,15 +43,15 @@ export class BaseEnemy {
     }
 
     public break(): void {
-        this.isDead = true;
+        this.isBroken = true;
     }
 
     public getHitbox(): Hitbox {
         return {
-            minX: this.x - this.width / 2,
-            maxX: this.x + this.width / 2,
-            minY: this.y - this.height / 2,
-            maxY: this.y + this.height / 2
+            minX: this.x - this.width,
+            maxX: this.x + this.width,
+            minY: this.y - this.height,
+            maxY: this.y + this.height
         };
     }
 }

@@ -11,7 +11,7 @@ describe("BaseEnemy", () => {
             assert.equal(enemy.x, 100);
             assert.equal(enemy.y, 200);
             assert.equal(enemy.durability, 2);
-            assert.equal(enemy.isDead, false);
+            assert.equal(enemy.isBroken, false);
             assert.equal(enemy.vx, 0);
             assert.equal(enemy.vy, 0);
         });
@@ -45,7 +45,7 @@ describe("BaseEnemy", () => {
             enemy.takeDamage(1);
 
             assert.equal(enemy.durability, 1);
-            assert.equal(enemy.isDead, false);
+            assert.equal(enemy.isBroken, false);
         });
 
         it("devrait casser et bloquer la durabilité à 0 si les dégâts sont décisifs", () => {
@@ -53,7 +53,7 @@ describe("BaseEnemy", () => {
             enemy.takeDamage(5);
 
             assert.equal(enemy.durability, 0);
-            assert.equal(enemy.isDead, true);
+            assert.equal(enemy.isBroken, true);
         });
 
         it("ne devrait pas prendre de dégâts s'il est déjà mort", () => {
