@@ -62,7 +62,7 @@ export default class Game {
 			enemy.update(deltaTime);
 		}
 		this.checkCollisions();
-		
+
 		this.enemies = this.enemies.filter(enemy => {
 			const isOutOfBounds = enemy.x < -100;
 			return !enemy.isBroken && !isOutOfBounds;
@@ -142,6 +142,7 @@ export default class Game {
 			);
 
 			if (isColliding) {
+				bonus.applyEffect(this.tank);
 				this.bonuses = this.bonuses.filter(bonusItem => bonusItem !== bonus); // retirer le bonus de la liste des  bonuses
 				console.log(`le tank a touché un BONUS !` );
 			}

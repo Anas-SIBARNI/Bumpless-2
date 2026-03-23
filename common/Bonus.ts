@@ -1,9 +1,10 @@
+import type Tank from "./Tank.ts";
 import type { BonusType, Hitbox } from "./types.ts";
 import { BONUS_SIZE } from "./variables.ts";
 
 const DEFAULT_ANGLE = 0;
 
-export default class Bonus {
+export default abstract class Bonus {
 
     pos_x: number;
     pos_y: number;
@@ -34,5 +35,7 @@ export default class Bonus {
             maxY: this.pos_y + this.height
         };
     }
+
+    public abstract applyEffect(tank : Tank): void;
 
 }
