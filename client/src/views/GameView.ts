@@ -3,7 +3,9 @@ import { socket } from '../main.ts';
 import { initInputs } from "../input.ts";
 import type Tank from '../../../common/Tank.ts';
 import type { BaseEnemy } from '../../../common/BaseEnemy.ts';
-import {CANVAS_HEIGHT, CANVAS_WIDTH} from "../../../common/variables.ts";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../common/variables.ts";
+import type Bonus from '../../../common/Bonus.ts';
+import type { BonusType } from '../../../common/types.ts';
 
 const DEFAULT_USERNAME = "Joueur1";
 const DEFAULT_IMAGE_SRC = '/img/tank.png';
@@ -14,12 +16,16 @@ export default class GameView extends View {
 	gameContext: CanvasRenderingContext2D;
 	gameTimer: HTMLElement;
 
-	tankImage : HTMLImageElement;
+	tankImage: HTMLImageElement;
 
 	player: { x: number, y: number } | null = null;
 	enemyImage: HTMLImageElement;
 	currentTank: Tank | null = null;
 	currentEnemies: Array<BaseEnemy> = [];
+	bonusImages: Record<BonusType, HTMLImageElement>; // https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
+	bonuses: Bonus[];
+
+
 	constructor(element: HTMLElement) {
 		super(element);
 
@@ -36,6 +42,19 @@ export default class GameView extends View {
 		this.enemyImage = new Image();
 		this.enemyImage.src = ENEMY_IMAGE_SRC;
 
+
+		// BONUS
+		this.bonusImages = {
+			"speed": new Image(),
+			"damage": new Image()
+		};
+
+		this.bonusImages["speed"].src = '/assets/image/items/wheel.png';
+
+		this.bonuses = [];
+
+
+		// events server
 		socket.on("tankUpdate", tank => {
 			this.currentTank = tank;
 			this.drawScene();
@@ -45,11 +64,11 @@ export default class GameView extends View {
 			this.currentEnemies = enemies;
 			this.drawScene();
 		});
-	}
 
-	draw(tank: Tank) {
-		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
-		this.render(tank);
+		socket.on("bonusUpdate", bonuses => {
+			this.bonuses = bonuses;
+			this.drawScene();
+		});
 	}
 
 	show() {
@@ -59,24 +78,24 @@ export default class GameView extends View {
 		initInputs();
 	}
 
-	render(tank: Tank){
+	render(tank: Tank) {
 		this.gameContext.save();
 
-        // Déplacer l'origine du canvas au centre du tank
-        this.gameContext.translate(tank.pos_x + tank.width / 2, tank.pos_y + tank.height / 2);
+		// Déplacer l'origine du canvas au centre du tank
+		this.gameContext.translate(tank.pos_x + tank.width / 2, tank.pos_y + tank.height / 2);
 
-        // Appliquer la rotation
-        this.gameContext.rotate(tank.angle);
+		// Appliquer la rotation
+		this.gameContext.rotate(tank.angle);
 
-        // Dessiner l'image du tank, en ajustant ses coordonnées car l'origine est maintenant au centre
-        this.gameContext.drawImage(
-            this.tankImage,
-            -tank.width / 2, // Ajuster X
-            -tank.height / 2, // Ajuster Y
-        );
+		// Dessiner l'image du tank, en ajustant ses coordonnées car l'origine est maintenant au centre
+		this.gameContext.drawImage(
+			this.tankImage,
+			-tank.width / 2, // Ajuster X
+			-tank.height / 2, // Ajuster Y
+		);
 
-        // Restaurer l'état précédent du canvas
-        this.gameContext.restore();
+		// Restaurer l'état précédent du canvas
+		this.gameContext.restore();
 	}
 	drawScene() {
 		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
@@ -88,6 +107,11 @@ export default class GameView extends View {
 		for (const enemy of this.currentEnemies) {
 			this.renderEnemy(enemy);
 		}
+
+		// dessiner tous les bonus
+		this.bonuses.forEach(bonus => {
+			this.renderBonus(bonus);
+		})
 	}
 
 	renderTank(tank: Tank) {
@@ -116,6 +140,33 @@ export default class GameView extends View {
 		);
 		this.gameContext.restore();
 	}
+
+	renderBonus(bonus: Bonus){
+		const img: HTMLImageElement = this.bonusImages[bonus.type];
+
+		if (img) {
+			this.gameContext.save();
+
+			// Déplacer l'origine du canvas au centre du bonus
+			this.gameContext.translate(bonus.pos_x + bonus.width / 2, bonus.pos_y + bonus.height / 2);
+
+			// Appliquer la rotation
+			this.gameContext.rotate(bonus.angle);
+
+			// Dessiner l'image du bonus, en ajustant ses coordonnées car l'origine est maintenant au centre
+			this.gameContext.drawImage(
+				img,
+				-bonus.width / 2, // Ajuster X
+				-bonus.height / 2, // Ajuster Y
+				bonus.width,
+				bonus.height
+			);
+
+			// Restaurer l'état précédent du canvas
+			this.gameContext.restore();
+
+		} else console.log("problème image bonus");
+	}
+
+
 }
-
-

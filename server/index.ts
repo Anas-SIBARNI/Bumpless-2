@@ -1,7 +1,7 @@
 import http from 'http';
 import { Server as IOServer } from 'socket.io';
 import { env } from 'node:process';
-import Game from './Game.ts'; 
+import Game from './Game.ts';
 
 const port = 8000;
 
@@ -25,6 +25,7 @@ io.on('connection', socket => {
     socket.on('playerJoin', (username) => {
         console.log(`${username} a rejoint le jeu !`);
         game.newPlayer();
+        updateBonus(); // envoyer les bonus déjà présents (si le server tournait déjà par exemple)
     });
     
     socket.on('disconnect', () => {
@@ -40,11 +41,24 @@ io.on('connection', socket => {
 
 // Boucle de jeu côté serveur ~60 FPS
 setInterval(() => {
+    
     game.update();
+    if(game.updateBonus()) updateBonus(); // si nouveau bonus -> io.emit nouvelle liste de bonus
     updateTank();
     io.emit("enemiesUpdate", game.ennemies);
-    }, 1000 / 60);
-export default function updateTank(){
+    
+}, 1000 / 60);
+
+
+
+function updateTank(){
     if(game.tank)
         io.emit("tankUpdate", game.tank);
 }
+
+function updateBonus(){
+    io.emit("bonusUpdate", game.bonuses);
+}
+
+
+

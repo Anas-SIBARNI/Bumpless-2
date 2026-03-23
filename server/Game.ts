@@ -1,7 +1,12 @@
 import Tank from "../common/Tank.ts";
 import type { Direction } from "../common/types.ts";
 import {BaseEnemy} from "../common/BaseEnemy.ts";
-import {CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE} from "../common/variables.ts";
+import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
+import SpeedBonus from "./bonus/SpeedBonus.ts";
+import type Bonus from "../common/Bonus.ts";
+
+const TAUX_BONUS = 0.01;
+const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
 
 export default class Game {
 	tank: Tank | null;
@@ -11,6 +16,7 @@ export default class Game {
 	lastTime: number;
 	lastSpawnTime: number;
 	enemyIdCounter: number;
+	bonuses: Bonus[];
 	
 	constructor() {
 		this.tank = null;
@@ -25,6 +31,8 @@ export default class Game {
 		this.lastSpawnTime = this.startTime;
 		this.enemyIdCounter = 0;
 		this.ennemies = [];
+
+		this.bonuses = [];
 		
 	}
 	
@@ -40,6 +48,7 @@ export default class Game {
 		const currentTime = performance.now();
 		const deltaTime = (currentTime - this.lastTime) / 1000;
 		this.lastTime = currentTime ;
+	
 		if (this.tank) {
 			this.moveTank(this.currentDirection);
 		}
@@ -56,6 +65,10 @@ export default class Game {
 			const isOutOfBounds = enemy.x < -100;
 			return !enemy.isDead && !isOutOfBounds;
 		});
+	}
+
+	updateBonus(): boolean {
+		return this.newBonus()
 	}
 	
 	moveTank(direction: Direction) {
@@ -109,5 +122,24 @@ export default class Game {
 			}
 		}
 	}
+	newBonus() : boolean{
+		// return true si nouveau bonus 
+
+		if(this.bonuses.length < NB_MAX_BONUSES){
+	
+			if(Math.random() < TAUX_BONUS) {
+				const x = Math.random() * (CANVAS_WIDTH - BONUS_SIZE);
+				const y = Math.random() * (CANVAS_HEIGHT - BONUS_SIZE);
+	
+				const newBonus = new SpeedBonus(x, y); /// pour l'instant que bonus de speed
+	
+				this.bonuses.push(newBonus);
+				return true;
+			}
+
+		}
+
+		return false;
+    }
 	
 }

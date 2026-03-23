@@ -39,8 +39,3 @@ Router.navigate(window.location.pathname, true);
 // gestion des boutons précédent/suivant du navigateur (History API)
 window.onpopstate = () => Router.navigate(document.location.pathname, true);
 
-
-
-socket.on("newMessageServerClient", (message) => {
-	message.push(message);
-});
