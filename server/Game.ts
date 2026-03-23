@@ -1,14 +1,14 @@
+import { BaseEnemy } from "../common/BaseEnemy.ts";
+import type Bonus from "../common/Bonus.ts";
+import Rocket from "../common/Rocket.ts";
 import Tank from "../common/Tank.ts";
+import { isColliding } from "../common/collision.ts";
 import type { Direction, Hitbox } from "../common/types.ts";
-import {BaseEnemy} from "../common/BaseEnemy.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
-import type Bonus from "../common/Bonus.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
-import Rocket from "../common/Rocket.ts";
-import { isColliding } from "../common/collision.ts";
 
 export default class Game {
 	tank: Tank | null;
@@ -109,57 +109,52 @@ export default class Game {
 
 		this.checkCollisionsEnemies(tankHitbox);
 		this.checkCollisionsBonus(tankHitbox);
+		this.checkCollisionsRocket();
 		
 	}
 
-	checkCollisionsEnemies(tankHitbox : Hitbox){
-		if(!this.tank) return;
-		for (const enemy of this.enemies) {
-			if (enemy.isBroken) continue;
-
-			const enemyHitbox = enemy.getHitbox();
-			
-			if ((isColliding(tankHitbox, enemyHitbox))) {
+	checkCollisionsEnemies(tankHitbox: Hitbox): void {
+		if (!this.tank) return;
+		for (const enemy of this.enemies.filter(e => !e.isBroken)) {
+			if (isColliding(tankHitbox, enemy.getHitbox())) {
 				enemy.break();
 				this.tank.takeDamage(enemy.contactDamage);
-				console.log(`le tank a ${this.tank.durability} durabilité` );
 			}
 		}
 	}
 
-	checkCollisionsBonus(tankHitbox : Hitbox){
-		if(!this.tank) return;
-
+	checkCollisionsBonus(tankHitbox: Hitbox): void {
+		if (!this.tank) return;
 		for (const bonus of this.bonuses) {
-
-			const bonusHitbox = bonus.getHitbox();
-
-			if ((isColliding(tankHitbox, bonusHitbox))) {
+			if (isColliding(tankHitbox, bonus.getHitbox())) {
 				bonus.applyEffect(this.tank);
-				this.bonuses = this.bonuses.filter(bonusItem => bonusItem !== bonus); // retirer le bonus de la liste des  bonuses
-				console.log(`le tank a touché un BONUS !` );
+				this.bonuses = this.bonuses.filter(b => b !== bonus);
+			}
+		}
+	}
+
+	checkCollisionsRocket(): void {
+		for (const rocket of Rocket.ROCKETS) {
+			for (const enemy of this.enemies.filter(e => !e.isBroken)) {
+				if (isColliding(rocket.getHitbox(), enemy.getHitbox())) {
+					enemy.break();
+					Rocket.ROCKETS = Rocket.ROCKETS.filter(r => r !== rocket);
+				}
 			}
 		}
 	}
 
 	newBonus() : boolean{
 		// return true si nouveau bonus 
-
 		if(this.bonuses.length < NB_MAX_BONUSES){
-	
 			if(Math.random() < TAUX_BONUS) {
 				const x = Math.random() * (CANVAS_WIDTH - BONUS_SIZE);
 				const y = Math.random() * (CANVAS_HEIGHT - BONUS_SIZE);
-	
 				const newBonus = new SpeedBonus(x, y); /// pour l'instant que bonus de speed
-	
 				this.bonuses.push(newBonus);
 				return true;
 			}
-
 		}
-
 		return false;
     }
-	
 }
