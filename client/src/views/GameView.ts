@@ -76,7 +76,7 @@ export default class GameView extends View {
 		this.gameContext.save();
 
         // Déplacer l'origine du canvas au centre du tank
-        this.gameContext.translate(tank.pos_x + tank.width / 2, tank.pos_y + tank.height / 2);
+        this.gameContext.translate(tank.position[0] + tank.width / 2, tank.position[1] + tank.height / 2);
 
         // Appliquer la rotation
         this.gameContext.rotate(tank.angle);
@@ -109,7 +109,7 @@ export default class GameView extends View {
 
 	renderTank(tank: Tank) {
 		this.gameContext.save();
-		this.gameContext.translate(tank.pos_x + tank.width / 2, tank.pos_y + tank.height / 2);
+		this.gameContext.translate(tank.position[0] + tank.width / 2, tank.position[1] + tank.height / 2);
 		this.gameContext.rotate(tank.angle);
 		this.gameContext.drawImage(
 			this.tankImage,

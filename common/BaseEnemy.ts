@@ -1,12 +1,11 @@
+import type Tank from "./Tank.ts";
 import type {Hitbox} from "./types.ts";
 export class BaseEnemy {
     public id: string;
     public type: string = "base";
 
-    public x: number;
-    public y: number;
-    public vx: number = 0;
-    public vy: number = 0;
+    public position: [number, number];
+    public vector: [number, number];
 
     public width: number = 30;
     public height: number = 30;
@@ -20,15 +19,16 @@ export class BaseEnemy {
 
     constructor(id: string, x: number, y: number) {
         this.id = id;
-        this.x = x;
-        this.y = y;
+        this.position = [x, y];
+        this.vector = [0, 0];
     }
 
     public update(deltaTime: number): void {
         if (this.isBroken) return;
 
-        this.x += this.vx * deltaTime;
-        this.y += this.vy * deltaTime;
+        this.setTarget(target);
+        this.position[0] += this.vector[0] * deltaTime * this.SPEED;
+        this.position[1] += this.vector[1] * deltaTime * this.SPEED;
     }
 
     public takeDamage(amount: number): void {
@@ -48,10 +48,10 @@ export class BaseEnemy {
 
     public getHitbox(): Hitbox {
         return {
-            minX: this.x - this.width,
-            maxX: this.x + this.width,
-            minY: this.y - this.height,
-            maxY: this.y + this.height
+            minX: this.position[0] - this.width,
+            maxX: this.position[0] + this.width,
+            minY: this.position[1] - this.height,
+            maxY: this.position[1] + this.height
         };
     }
 }

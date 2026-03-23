@@ -13,10 +13,12 @@ const ROTATION_SPEED = 5;
 const DEFAULT_ANGLE = 0;
 
 export default class Tank {
+
+    static TANKS: Tank[] = new Array<Tank>();
+
     durability: number;
     speed: number;
-    pos_x: number;
-    pos_y: number;
+    position: [number, number];
     rotation_speed: number;
     angle: number;
 
@@ -28,8 +30,7 @@ export default class Tank {
     constructor(initial_x: number, initial_y: number) {
         this.durability = MAX_DURABILITY;
         this.speed = MIN_SPEED;
-        this.pos_x = initial_x;
-        this.pos_y = initial_y;
+        this.position = [initial_x, initial_y];
         this.rotation_speed = ROTATION_SPEED;
         this.angle = DEFAULT_ANGLE;
         this.width = 50;
@@ -64,20 +65,20 @@ export default class Tank {
             // si le tank est en train de bouger accélération
             this.accelerate();
             
-            if(direction.right && this.pos_x + this.width < CANVAS_WIDTH) {
-                this.pos_x += this.speed;
+            if(direction.right && this.position[0] + this.width < CANVAS_WIDTH) {
+                this.position[0] += this.speed;
             }
     
-            if(direction.left && this.pos_x > 0) {
-                this.pos_x -= this.speed;
+            if(direction.left && this.position[0] > 0) {
+                this.position[0] -= this.speed;
             }
     
-            if(direction.up && this.pos_y > 0) {
-                this.pos_y -= this.speed;
+            if(direction.up && this.position[1] > 0) {
+                this.position[1] -= this.speed;
             }
     
-            if(direction.down && this.pos_y + this.height < CANVAS_HEIGHT) {
-                this.pos_y += this.speed;
+            if(direction.down && this.position[1] + this.height < CANVAS_HEIGHT) {
+                this.position[1] += this.speed;
             }
             this.lastDirection = direction;
         }
@@ -86,20 +87,20 @@ export default class Tank {
             // sinon décélération
             this.decelerate();
 
-            if(this.lastDirection.right && this.pos_x + this.width < CANVAS_WIDTH) {
-                this.pos_x += this.speed;
+            if(this.lastDirection.right && this.position[0] + this.width < CANVAS_WIDTH) {
+                this.position[0] += this.speed;
             }
     
-            if(this.lastDirection.left && this.pos_x > 0) {
-                this.pos_x -= this.speed;
+            if(this.lastDirection.left && this.position[0] > 0) {
+                this.position[0] -= this.speed;
             }
     
-            if(this.lastDirection.up && this.pos_y > 0) {
-                this.pos_y -= this.speed;
+            if(this.lastDirection.up && this.position[1] > 0) {
+                this.position[1] -= this.speed;
             }
     
-            if(this.lastDirection.down && this.pos_y + this.height < CANVAS_HEIGHT) {
-                this.pos_y += this.speed;
+            if(this.lastDirection.down && this.position[1] + this.height < CANVAS_HEIGHT) {
+                this.position[1] += this.speed;
             }
         }
     }
@@ -108,19 +109,19 @@ export default class Tank {
         // si on est ici forcément mouseX et mouseY sont définis
 
         // calcul du déplacement vers la souris
-        let newX = this.pos_x + (direction.mouseX! - this.pos_x) * 0.05;
-        let newY = this.pos_y + (direction.mouseY! - this.pos_y) * 0.05;
+        let newX = this.position[0] + (direction.mouseX! - this.position[0]) * 0.05;
+        let newY = this.position[1] + (direction.mouseY! - this.position[1]) * 0.05;
 
         // empêcher de sortir du canvas
         newX = Math.max(0, Math.min(CANVAS_WIDTH - this.width, newX));
         newY = Math.max(0, Math.min(CANVAS_HEIGHT - this.height, newY));
 
         // appliquer la position
-        this.pos_x = newX;
-        this.pos_y = newY;
+        this.position[0] = newX;
+        this.position[1] = newY;
 
-        const tankCenterX = this.pos_x + this.width / 2;
-        const tankCenterY = this.pos_y + this.height / 2;
+        const tankCenterX = this.position[0] + this.width / 2;
+        const tankCenterY = this.position[1] + this.height / 2;
 
         this.angle = Math.atan2(direction.mouseY! - tankCenterY, direction.mouseX! - tankCenterX) + Math.PI / 2;
 

@@ -22,8 +22,8 @@ export default class Rocket {
         this.width = 30;
         this.height = 30;
         this.position = [
-            this.sender.pos_x + this.sender.width / 2,
-            this.sender.pos_y + this.sender.height / 2
+            this.sender.position[0] + this.sender.width / 2,
+            this.sender.position[1] + this.sender.height / 2
         ];
         this.vector = this.getVector(this.sender.angle);
 
@@ -41,8 +41,7 @@ export default class Rocket {
     }
 
     getVector(angle: number): [number, number] {
-        const corrected = angle - Math.PI / 2;
-        return [Math.cos(corrected), Math.sin(corrected)];
+        return [Math.cos(angle), Math.sin(angle)];
     }
 
     getAngle(): number {

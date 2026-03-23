@@ -62,12 +62,12 @@ export default class Game {
 		}
 
 		for (const enemy of this.enemies) {
-			enemy.update(deltaTime);
+			enemy.update(deltaTime, this.tank!);
 		}
 		this.checkCollisions();
 
 		this.enemies = this.enemies.filter(enemy => {
-			const isOutOfBounds = enemy.x < -100;
+			const isOutOfBounds = enemy.position[0] < -100;
 			return !enemy.isBroken && !isOutOfBounds;
 		});
 
@@ -93,7 +93,7 @@ export default class Game {
 		const randomY = Math.random() * CANVAS_HEIGHT;
 		const startX = CANVAS_WIDTH -50;
 		const enemy = new BaseEnemy(id, startX, randomY);
-		enemy.vx = -100;
+		enemy.vector[0] = -100;
 		this.enemies.push(enemy);
 	}
 
@@ -101,10 +101,10 @@ export default class Game {
 		if (!this.tank) return;
 
 		const tankHitbox : Hitbox = {
-			minX: this.tank.pos_x,
-			maxX: this.tank.pos_x + this.tank.width,
-			minY: this.tank.pos_y,
-			maxY: this.tank.pos_y + this.tank.height
+			minX: this.tank.position[0],
+			maxX: this.tank.position[0] + this.tank.width,
+			minY: this.tank.position[1],
+			maxY: this.tank.position[1] + this.tank.height
 		};
 
 		this.checkCollisionsEnemies(tankHitbox);
