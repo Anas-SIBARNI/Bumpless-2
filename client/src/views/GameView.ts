@@ -116,6 +116,8 @@ export default class GameView extends View {
 				img,
 				-bonus.width / 2, // Ajuster X
 				-bonus.height / 2, // Ajuster Y
+				bonus.width,
+				bonus.height
 			);
 	
 			// Restaurer l'état précédent du canvas
