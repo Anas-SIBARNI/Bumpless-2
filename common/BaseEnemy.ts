@@ -11,8 +11,8 @@ export class BaseEnemy {
     public width: number = 30;
     public height: number = 30;
 
-    public hp: number = 2;
-    public maxHp: number = 2;
+    public durability: number = 2;
+    public maxDurability: number = 2;
     public contactDamage: number = 10;
     public scoreValue: number = 50;
 
@@ -34,15 +34,15 @@ export class BaseEnemy {
     public takeDamage(amount: number): void {
         if (this.isDead) return;
 
-        this.hp -= amount;
+        this.durability -= amount;
 
-        if (this.hp <= 0) {
-            this.hp = 0;
-            this.die();
+        if (this.durability <= 0) {
+            this.durability = 0;
+            this.break();
         }
     }
 
-    public die(): void {
+    public break(): void {
         this.isDead = true;
     }
 

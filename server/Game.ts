@@ -12,11 +12,12 @@ export default class Game {
 	tank: Tank | null;
 	startTime: number;
 	currentDirection: Direction;
-	ennemies: Array<BaseEnemy>;
+	enemies: BaseEnemy[];
+	bonuses: Bonus[];
+
 	lastTime: number;
 	lastSpawnTime: number;
 	enemyIdCounter: number;
-	bonuses: Bonus[];
 	
 	constructor() {
 		this.tank = null;
@@ -30,7 +31,7 @@ export default class Game {
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;
 		this.enemyIdCounter = 0;
-		this.ennemies = [];
+		this.enemies = [];
 
 		this.bonuses = [];
 		
@@ -57,19 +58,18 @@ export default class Game {
 			this.lastSpawnTime = currentTime;
 		}
 
-		for (const enemy of this.ennemies) {
+		for (const enemy of this.enemies) {
 			enemy.update(deltaTime);
 		}
 		this.checkCollisions();
-		this.ennemies = this.ennemies.filter(enemy => {
+		this.enemies = this.enemies.filter(enemy => {
 			const isOutOfBounds = enemy.x < -100;
 			return !enemy.isDead && !isOutOfBounds;
 		});
+
+		this.newBonus();
 	}
 
-	updateBonus(): boolean {
-		return this.newBonus()
-	}
 	
 	moveTank(direction: Direction) {
 		if(this.tank)
@@ -88,7 +88,7 @@ export default class Game {
 		const startX = CANVAS_WIDTH -50;
 		const enemy = new BaseEnemy(id, startX, randomY);
 		enemy.vx = -100;
-		this.ennemies.push(enemy);
+		this.enemies.push(enemy);
 	}
 
 	checkCollisions() {
@@ -100,7 +100,7 @@ export default class Game {
 			minY: this.tank.pos_y,
 			maxY: this.tank.pos_y + this.tank.height
 		};
-		for (const enemy of this.ennemies) {
+		for (const enemy of this.enemies) {
 			if (enemy.isDead) continue;
 
 			const enemyHitbox = enemy.getHitbox();
@@ -112,9 +112,9 @@ export default class Game {
 			);
 
 			if (isColliding) {
-				enemy.die();
+				enemy.break();
 				this.tank.takeDamage(enemy.contactDamage);
-				console.log(`le joueur a ${this.tank.durability} pv` );
+				console.log(`le tank a ${this.tank.durability} durabilité` );
 
 					// Optionnel : Gérer la mort du joueur s'il n'a plus de vies
 					// if (this.tank.lives <= 0) { this.tank = null; /* ou game over */ }

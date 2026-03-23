@@ -10,7 +10,7 @@ describe("BaseEnemy", () => {
             assert.equal(enemy.id, "test_enemy_1");
             assert.equal(enemy.x, 100);
             assert.equal(enemy.y, 200);
-            assert.equal(enemy.hp, 2);
+            assert.equal(enemy.durability, 2);
             assert.equal(enemy.isDead, false);
             assert.equal(enemy.vx, 0);
             assert.equal(enemy.vy, 0);
@@ -32,36 +32,36 @@ describe("BaseEnemy", () => {
         it("ne devrait pas bouger si l'ennemi est mort", () => {
             const enemy = new BaseEnemy("test_enemy_1", 100, 200);
             enemy.vx = 50;
-            enemy.die();
+            enemy.break();
             enemy.update(1);
 
             assert.equal(enemy.x, 100);
         });
     });
 
-    describe("Système de dégâts (takeDamage & die)", () => {
-        it("devrait réduire les points de vie", () => {
+    describe("Système de dégâts (takeDamage & break)", () => {
+        it("devrait réduire la durabilité", () => {
             const enemy = new BaseEnemy("test_enemy_1", 100, 200);
             enemy.takeDamage(1);
 
-            assert.equal(enemy.hp, 1);
+            assert.equal(enemy.durability, 1);
             assert.equal(enemy.isDead, false);
         });
 
-        it("devrait mourir et bloquer les HP à 0 si les dégâts sont fatals", () => {
+        it("devrait casser et bloquer la durabilité à 0 si les dégâts sont décisifs", () => {
             const enemy = new BaseEnemy("test_enemy_1", 100, 200);
             enemy.takeDamage(5);
 
-            assert.equal(enemy.hp, 0);
+            assert.equal(enemy.durability, 0);
             assert.equal(enemy.isDead, true);
         });
 
         it("ne devrait pas prendre de dégâts s'il est déjà mort", () => {
             const enemy = new BaseEnemy("test_enemy_1", 100, 200);
-            enemy.die();
+            enemy.break();
             enemy.takeDamage(1);
 
-            assert.equal(enemy.hp, 2);
+            assert.equal(enemy.durability, 2);
         });
     });
 

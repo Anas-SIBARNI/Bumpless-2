@@ -25,7 +25,6 @@ io.on('connection', socket => {
     socket.on('playerJoin', (username) => {
         console.log(`${username} a rejoint le jeu !`);
         game.newPlayer();
-        updateBonus(); // envoyer les bonus déjà présents (si le server tournait déjà par exemple)
     });
     
     socket.on('disconnect', () => {
@@ -43,22 +42,22 @@ io.on('connection', socket => {
 setInterval(() => {
     
     game.update();
-    if(game.updateBonus()) updateBonus(); // si nouveau bonus -> io.emit nouvelle liste de bonus
-    updateTank();
-    io.emit("enemiesUpdate", game.ennemies);
+
+    io.emit("gameUpdate", game);
     
 }, 1000 / 60);
 
 
+// io.emit("enemiesUpdate", game.ennemies);
 
-function updateTank(){
-    if(game.tank)
-        io.emit("tankUpdate", game.tank);
-}
+// function updateTank(){
+//     if(game.tank)
+//         io.emit("tankUpdate", game.tank);
+// }
 
-function updateBonus(){
-    io.emit("bonusUpdate", game.bonuses);
-}
+// function updateBonus(){
+//     io.emit("bonusUpdate", game.bonuses);
+// }
 
 
 

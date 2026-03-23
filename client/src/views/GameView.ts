@@ -6,6 +6,7 @@ import type { BaseEnemy } from '../../../common/BaseEnemy.ts';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../common/variables.ts";
 import type Bonus from '../../../common/Bonus.ts';
 import type { BonusType } from '../../../common/types.ts';
+import type { List } from 'postcss/lib/list';
 
 const DEFAULT_USERNAME = "Joueur1";
 const DEFAULT_IMAGE_SRC = '/img/tank.png';
@@ -55,20 +56,14 @@ export default class GameView extends View {
 
 
 		// events server
-		socket.on("tankUpdate", tank => {
-			this.currentTank = tank;
+
+		socket.on("gameUpdate", game => {
+			this.currentTank = game.tank;
+			this.currentEnemies = game.enemies as BaseEnemy[];
+			this.bonuses = game.bonuses as Bonus[];
 			this.drawScene();
 		});
 
-		socket.on("enemiesUpdate", enemies => {
-			this.currentEnemies = enemies;
-			this.drawScene();
-		});
-
-		socket.on("bonusUpdate", bonuses => {
-			this.bonuses = bonuses;
-			this.drawScene();
-		});
 	}
 
 	show() {
