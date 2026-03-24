@@ -1,14 +1,14 @@
 import type { MoveInfo } from "./types.ts";
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from "./variables.ts";
 
-const MAX_DURABILITY = 5;
+const MAX_DURABILITY = 20;
 
-const MIN_SPEED = 1;
+const MIN_SPEED = 7;
 const MAX_SPEED = 20;
 const DECELERATION = 0.25;
 const ACCELERATION = 0.10;
 
-const ROTATION_SPEED = 0.05;
+const ROTATION_SPEED = 0.11;
 
 const DEFAULT_ANGLE = 0;
 

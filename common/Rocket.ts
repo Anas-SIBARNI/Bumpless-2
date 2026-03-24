@@ -4,10 +4,10 @@ import type { Hitbox } from "./types.ts";
 export default class Rocket {
 
     static ROCKETS: Rocket[] = new Array<Rocket>();
-    static SPEED = 5;
-    static DELAY = 100; // in ms
-    static LIFETIME = 5000; // in ms
-    static MAX_NUMBER_ROCKETS = 50;
+    static SPEED = 15;
+    static DELAY = 140; // in ms
+    static LIFETIME = 2000; // in ms
+    static MAX_NUMBER_ROCKETS = 20;
 
     sender: Tank;
     position: [number, number];
@@ -19,8 +19,8 @@ export default class Rocket {
     constructor(sender: Tank) {
         this.spawnTime = Date.now();
         this.sender = sender;
-        this.width = 30;
-        this.height = 30;
+        this.width = 25;
+        this.height = 25;
         this.position = [
             this.sender.position[0] + this.sender.width / 2,
             this.sender.position[1] + this.sender.height / 2

@@ -20,6 +20,10 @@
           <img src="img/tank.png">
         </div>
       </div>
+      <div class="flex items-center border-2 border-game-border rounded-xl p-2">
+        <h1 class="text-3xl italic text-game-primary">Pseudo: </h1>
+        <input class="pseudoInput border-2 border-game-border rounded-xl p-2 text-2xl text-game-primary font-bold bg-transparent outline-none" placeholder="Pseudo..." value="Player1"/>
+      </div>
       <div class="flex gap-3 px-3 w-fit p-2 border-2 border-game-border cursor-pointer rounded-xl">
         <div class="flex items-center">
           <h1 class="text-2xl italic text-game-primary">SE CONNECTER</h1>
@@ -181,20 +185,12 @@
       </table>
     </div>
   </div>
-
-  <div class="game view flex flex-col gap-5 justify-center items-center mt-7">
-    <h1 class="text-4xl text-game-primary">BUMPLESS 2 - SOLO</h1>
-    
-    <div>
-      <span id="gameTimer" class="text-lg text-game-accent"></span>
-      <span id="gameDefeated" class="text-lg text-game-accent"></span>
+  <div class="game view fixed inset-0 flex items-center">
+    <div class="absolute top-4 left-4 flex">
+      <!-- <h1 class="text-2xl text-game-primary">BUMPLESS 2</h1> -->
+      <span id="gameTimer" class="text-lg text-game-accent self-center"></span>
     </div>
-
-    <!-- <div>
-      <span id="pseudo" class="text-lg text-game-accent"></span>
-    </div> -->
-
-    <canvas class="gameCanvas border-2 border-game-border" width="1000" height="600"></canvas>
+    <canvas class="gameCanvas border-2 border-game-border"></canvas>
   </div>
 
   <div class="rejouer view">

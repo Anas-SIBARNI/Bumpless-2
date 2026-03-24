@@ -16,6 +16,9 @@ export default class HomeView extends View {
 		} else {
 			console.log("Bouton jouer solo non trouvé")
 		}
+		this.element.querySelector<HTMLInputElement>('.pseudoInput')?.addEventListener('input', (e) => {
+			sessionStorage.setItem('userName', (e.target as HTMLInputElement).value.trim());
+		});
 	}
 
 }

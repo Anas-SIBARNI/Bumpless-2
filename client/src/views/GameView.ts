@@ -92,8 +92,10 @@ export default class GameView extends View {
 
 	show() {
 		super.show();
-		const userName = sessionStorage.getItem('userName') || window.prompt('Veuillez entrer votre pseudo', '') || DEFAULT_USERNAME;
+		const userName = sessionStorage.getItem('userName') || DEFAULT_USERNAME;
 		socket.emit('playerJoin', userName);
+		this.resizeCanvas();
+    	window.addEventListener('resize', () => this.resizeCanvas());
 		initInputs();
 	}
 
@@ -209,6 +211,19 @@ export default class GameView extends View {
 			this.gameContext.restore();
 
 		} else console.log("problème image bonus");
+	}
+
+	resizeCanvas() {
+		const W = window.innerWidth;
+		const H = window.innerHeight;
+
+		if (W / H > CANVAS_WIDTH / CANVAS_HEIGHT) {
+			this.gameCanvas.style.height = H + 'px';
+			this.gameCanvas.style.width = (H * CANVAS_WIDTH / CANVAS_HEIGHT) + 'px';
+		} else {
+			this.gameCanvas.style.width = W + 'px';
+			this.gameCanvas.style.height = (W * CANVAS_HEIGHT / CANVAS_WIDTH) + 'px';
+		}
 	}
 
 }
