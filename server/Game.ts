@@ -1,9 +1,11 @@
+import { BaseEnemy } from "../common/BaseEnemy.ts";
+import type Bonus from "../common/Bonus.ts";
+import Rocket from "../common/Rocket.ts";
 import Tank from "../common/Tank.ts";
 import type { MoveInfo, Hitbox } from "../common/types.ts";
-import { BaseEnemy } from "../common/BaseEnemy.ts";
+import { isColliding } from "../common/collision.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
-import type Bonus from "../common/Bonus.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -14,6 +16,7 @@ export default class Game {
 	currentMoveInfo: MoveInfo;
 	enemies: BaseEnemy[];
 	bonuses: Array<Bonus>;
+	currentRockets: Array<Rocket>;
 
 	lastTime: number;
 	lastSpawnTime: number;
@@ -28,6 +31,8 @@ export default class Game {
 			moveForward: false,
 			moveBack: false,
 
+			shoot: false,
+
 			mouseX: undefined,
 			mouseY: undefined
 		};
@@ -37,6 +42,7 @@ export default class Game {
 		this.enemies = [];
 
 		this.bonuses = [];
+		this.currentRockets = [];
 
 	}
 
@@ -62,27 +68,32 @@ export default class Game {
 		}
 
 		for (const enemy of this.enemies) {
-			enemy.update(deltaTime);
+			enemy.update(deltaTime, this.tank!);
 		}
 		this.checkCollisions();
 
 		this.enemies = this.enemies.filter(enemy => {
-			const isOutOfBounds = enemy.x < -100;
+			const isOutOfBounds = enemy.position[0] < -100;
 			return !enemy.isBroken && !isOutOfBounds;
 		});
 
 		this.newBonus();
+
+		// À factoriser / améliorer / organiser!
+		Rocket.ROCKETS.forEach(rocket => rocket.move());
+		this.currentRockets = Rocket.ROCKETS;
 	}
 
 
-	moveTank(moveInfo: MoveInfo) {
-		if (this.tank)
-			if (moveInfo.mouseX == null) // si mode clavier
-				this.tank.moveTankKeyboard(moveInfo);
-			else
-				this.tank.moveTankMouse(moveInfo);
-		else
+	moveTank(direction: MoveInfo) {
+		if (this.tank) {
+			// si mode clavier
+			if (direction.mouseX == null) { this.tank.moveTankKeyboard(direction); }
+			else { this.tank.moveTankMouse(direction); }
+			if (direction.shoot) { new Rocket(this.tank!); }
+		} else {
 			console.log("déplacement impossible tank non instancié !");
+		}
 	}
 
 	spawnEnemy() {
@@ -91,7 +102,7 @@ export default class Game {
 		const randomY = Math.random() * CANVAS_HEIGHT;
 		const startX = CANVAS_WIDTH - 50;
 		const enemy = new BaseEnemy(id, startX, randomY);
-		enemy.vx = -100;
+		enemy.vector[0] = -100;
 		this.enemies.push(enemy);
 	}
 
@@ -99,34 +110,24 @@ export default class Game {
 		if (!this.tank) return;
 
 		const tankHitbox: Hitbox = {
-			minX: this.tank.pos_x,
-			maxX: this.tank.pos_x + this.tank.width,
-			minY: this.tank.pos_y,
-			maxY: this.tank.pos_y + this.tank.height
+			minX: this.tank.position[0],
+			maxX: this.tank.position[0] + this.tank.width,
+			minY: this.tank.position[1],
+			maxY: this.tank.position[1] + this.tank.height
 		};
 
 		this.checkCollisionsEnemies(tankHitbox);
 		this.checkCollisionsBonus(tankHitbox);
+		this.checkCollisionsRocket();
 
 	}
 
-	checkCollisionsEnemies(tankHitbox: Hitbox) {
+	checkCollisionsEnemies(tankHitbox: Hitbox): void {
 		if (!this.tank) return;
-		for (const enemy of this.enemies) {
-			if (enemy.isBroken) continue;
-
-			const enemyHitbox = enemy.getHitbox();
-			const isColliding = (
-				tankHitbox.minX < enemyHitbox.maxX &&
-				tankHitbox.maxX > enemyHitbox.minX &&
-				tankHitbox.minY < enemyHitbox.maxY &&
-				tankHitbox.maxY > enemyHitbox.minY
-			);
-
-			if (isColliding) {
+		for (const enemy of this.enemies.filter(e => !e.isBroken)) {
+			if (isColliding(tankHitbox, enemy.getHitbox())) {
 				enemy.break();
 				this.tank.takeDamage(enemy.contactDamage);
-				console.log(`le tank a ${this.tank.durability} durabilité`);
 			}
 		}
 	}
@@ -135,19 +136,20 @@ export default class Game {
 		if (!this.tank) return;
 
 		for (const bonus of this.bonuses) {
-
-			const bonusHitbox = bonus.getHitbox();
-			const isColliding = (
-				tankHitbox.minX < bonusHitbox.maxX &&
-				tankHitbox.maxX > bonusHitbox.minX &&
-				tankHitbox.minY < bonusHitbox.maxY &&
-				tankHitbox.maxY > bonusHitbox.minY
-			);
-
-			if (isColliding) {
+			if (isColliding(tankHitbox, bonus.getHitbox())) {
 				bonus.applyEffect(this.tank);
-				this.bonuses = this.bonuses.filter(bonusItem => bonusItem !== bonus); // retirer le bonus de la liste des  bonuses
-				console.log(`le tank a touché un BONUS !`);
+				this.bonuses = this.bonuses.filter(b => b !== bonus);
+			}
+		}
+	}
+
+	checkCollisionsRocket(): void {
+		for (const rocket of Rocket.ROCKETS) {
+			for (const enemy of this.enemies.filter(e => !e.isBroken)) {
+				if (isColliding(rocket.getHitbox(), enemy.getHitbox())) {
+					enemy.break();
+					Rocket.ROCKETS = Rocket.ROCKETS.filter(r => r !== rocket);
+				}
 			}
 		}
 	}
@@ -166,9 +168,7 @@ export default class Game {
 				this.bonuses.push(newBonus);
 				return true;
 			}
-
 		}
-
 		return false;
 	}
 

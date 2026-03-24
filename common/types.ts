@@ -14,6 +14,8 @@ export interface MoveInfo {
     moveForward: boolean,
     moveBack: boolean,
 
+    shoot: boolean,
+    
     mouseX?: number,
     mouseY?: number
 }

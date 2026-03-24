@@ -13,10 +13,12 @@ const ROTATION_SPEED = 0.05;
 const DEFAULT_ANGLE = 0;
 
 export default class Tank {
+
+    static TANKS: Tank[] = new Array<Tank>();
+
     durability: number;
     speed: number;
-    pos_x: number;
-    pos_y: number;
+    position: [number, number];
     rotation_speed: number;
     angle: number;
 
@@ -28,8 +30,7 @@ export default class Tank {
     constructor(initial_x: number, initial_y: number) {
         this.durability = MAX_DURABILITY;
         this.speed = MIN_SPEED;
-        this.pos_x = initial_x;
-        this.pos_y = initial_y;
+        this.position = [initial_x, initial_y];
         this.rotation_speed = ROTATION_SPEED;
         this.angle = DEFAULT_ANGLE;
         this.width = 50;
@@ -40,6 +41,8 @@ export default class Tank {
 			rotateLeft: false,
 			moveForward: false,
 			moveBack: false,
+
+            shoot: false,
 
 			mouseX: 0,
 			mouseY: 0
@@ -70,13 +73,13 @@ export default class Tank {
             this.accelerate();
 
             if(moveInfo.moveForward){
-                this.pos_x += Math.cos(this.angle) * this.speed;
-                this.pos_y += Math.sin(this.angle) * this.speed;
+                this.position[0] += Math.cos(this.angle) * this.speed;
+                this.position[1] += Math.sin(this.angle) * this.speed;
             }
 
             if(moveInfo.moveBack){
-                this.pos_x -= Math.cos(this.angle) * this.speed;
-                this.pos_y -= Math.sin(this.angle) * this.speed;
+                this.position[0] -= Math.cos(this.angle) * this.speed;
+                this.position[1] -= Math.sin(this.angle) * this.speed;
             }
 
             this.lastMoveInfo = moveInfo;
@@ -87,39 +90,39 @@ export default class Tank {
             this.decelerate();
 
             if(this.lastMoveInfo.moveForward){
-                this.pos_x += Math.cos(this.angle) * this.speed;
-                this.pos_y += Math.sin(this.angle) * this.speed;
+                this.position[0] += Math.cos(this.angle) * this.speed;
+                this.position[1] += Math.sin(this.angle) * this.speed;
             }
 
             if(this.lastMoveInfo.moveBack){
-                this.pos_x -= Math.cos(this.angle) * this.speed;
-                this.pos_y -= Math.sin(this.angle) * this.speed;
+                this.position[0] -= Math.cos(this.angle) * this.speed;
+                this.position[1] -= Math.sin(this.angle) * this.speed;
             }
 
         }
 
         // limites canvas
-        this.pos_x = Math.max(0, Math.min(CANVAS_WIDTH - this.width, this.pos_x));
-        this.pos_y = Math.max(0, Math.min(CANVAS_HEIGHT - this.height, this.pos_y));
+        this.position[0] = Math.max(0, Math.min(CANVAS_WIDTH - this.width, this.position[0]));
+        this.position[1] = Math.max(0, Math.min(CANVAS_HEIGHT - this.height, this.position[1]));
     }
 
     moveTankMouse(moveInfo : MoveInfo){
         // si on est ici forcément mouseX et mouseY sont définis
 
         // calcul du déplacement vers la souris
-        let newX = this.pos_x + (moveInfo.mouseX! - this.pos_x) * 0.05;
-        let newY = this.pos_y + (moveInfo.mouseY! - this.pos_y) * 0.05;
+        let newX = this.position[0] + (moveInfo.mouseX! - this.position[0]) * 0.05;
+        let newY = this.position[1] + (moveInfo.mouseY! - this.position[1]) * 0.05;
 
         // empêcher de sortir du canvas
         newX = Math.max(0, Math.min(CANVAS_WIDTH - this.width, newX));
         newY = Math.max(0, Math.min(CANVAS_HEIGHT - this.height, newY));
 
         // appliquer la position
-        this.pos_x = newX;
-        this.pos_y = newY;
+        this.position[0] = newX;
+        this.position[1] = newY;
 
-        const tankCenterX = this.pos_x + this.width / 2;
-        const tankCenterY = this.pos_y + this.height / 2;
+        const tankCenterX = this.position[0] + this.width / 2;
+        const tankCenterY = this.position[1] + this.height / 2;
 
         this.angle = Math.atan2(moveInfo.mouseY! - tankCenterY, moveInfo.mouseX! - tankCenterX);
 

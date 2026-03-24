@@ -9,7 +9,10 @@ const moveInfo : MoveInfo = {
     moveBack: false,
 
     mouseX: undefined,
-    mouseY: undefined
+    mouseY: undefined,
+
+    shoot: false,
+
 }
 
 function emitMoveInfo() {
@@ -37,6 +40,10 @@ function handleKeyDown(event: KeyboardEvent) {
         case "KeyS":
             moveInfo.moveBack = true;
             break;
+        case "Space":
+        case "ShiftLeft":
+            moveInfo.shoot = true;
+            break;
         default:
             return;
     }
@@ -60,6 +67,10 @@ function handleKeyUp(event: KeyboardEvent) {
         case "ArrowDown":
         case "KeyS":
             moveInfo.moveBack = false;
+            break;
+        case "Space":
+        case "ShiftLeft":
+            moveInfo.shoot = false;
             break;
         default:
             return;
