@@ -132,7 +132,6 @@ export default class Game {
 		for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 			if (isColliding(tankHitbox, enemy.getHitbox())) {
 				enemy.break();
-				this.nbVaincus++;
 				this.tank.takeDamage(enemy.contactDamage);
 			}
 		}
@@ -154,6 +153,7 @@ export default class Game {
 			for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 				if (isColliding(rocket.getHitbox(), enemy.getHitbox())) {
 					enemy.break();
+					this.nbVaincus++;
 					Rocket.ROCKETS = Rocket.ROCKETS.filter(r => r !== rocket);
 				}
 			}
