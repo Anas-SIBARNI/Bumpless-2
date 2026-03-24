@@ -60,10 +60,10 @@ describe("BaseEnemy", () => {
             const enemy = new BaseEnemy("test_enemy_1", 100, 200);
             const hitbox = enemy.getHitbox();
 
-            assert.equal(hitbox.minX, 85);
-            assert.equal(hitbox.maxX, 115);
-            assert.equal(hitbox.minY, 185);
-            assert.equal(hitbox.maxY, 215);
+            assert.equal(hitbox.minX, 70);
+            assert.equal(hitbox.maxX, 130);
+            assert.equal(hitbox.minY, 170);
+            assert.equal(hitbox.maxY, 230);
         });
     });
 });
