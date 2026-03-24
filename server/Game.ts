@@ -6,7 +6,6 @@ import type { MoveInfo, Hitbox } from "../common/types.ts";
 import { isColliding } from "../common/collision.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
-import { socket } from "../client/src/main.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané

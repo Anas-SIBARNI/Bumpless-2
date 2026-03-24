@@ -19,7 +19,8 @@ export default class GameView extends View {
 	gameCanvas: HTMLCanvasElement;
 	gameContext: CanvasRenderingContext2D;
 	gameTimer: HTMLElement;
-
+	gameDefeated: HTMLElement;
+	nbVaincus: number;
 	tankImage : HTMLImageElement;
 	time:number;
 	player: { x: number, y: number } | null = null;
@@ -36,6 +37,7 @@ export default class GameView extends View {
 		super(element);
 
 		this.gameTimer = this.element.querySelector<HTMLSpanElement>("#gameTimer")!;
+		this.gameDefeated = this.element.querySelector<HTMLSpanElement>("#gameDefeated")!;
 		this.gameCanvas = this.element.querySelector<HTMLCanvasElement>('.gameCanvas')!;
 		this.gameContext = this.gameCanvas.getContext('2d')!;
 
@@ -63,7 +65,7 @@ export default class GameView extends View {
 		this.bonuses = [];
 		
 		this.time = 0;
-
+		this.nbVaincus = 0;
 		// events server
 
 		socket.on("gameUpdate", game => {
@@ -75,6 +77,7 @@ export default class GameView extends View {
 				this.currentRockets = game.currentRockets as Array<Rocket>;
 				this.bonuses = game.bonuses as Bonus[];
 				this.time = game.gameTime;
+				this.nbVaincus = game.nbVaincus;
 				this.drawScene();
 			}
 
@@ -132,6 +135,7 @@ export default class GameView extends View {
 		})	
 		
 		this.gameTimer.innerText = `temps : ${this.time} s`;
+		this.gameDefeated.innerText = `Vaincus : ${this.nbVaincus} ennemies`;
 	}
 
 	renderTank(tank: Tank) {
