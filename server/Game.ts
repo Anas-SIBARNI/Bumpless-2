@@ -27,7 +27,9 @@ export default class Game {
 	lastTime: number;
 	lastSpawnTime: number;
 	enemyIdCounter: number;
-
+	gameTime:number;
+	score: number;
+	nbVaincus:number;
 	constructor() {
 		this.tank = null;
 		this.startTime = performance.now();
@@ -49,7 +51,9 @@ export default class Game {
 
 		this.bonuses = [];
 		this.currentRockets = [];
-
+		this.gameTime = 0;
+		this.score = 0;
+		this.nbVaincus=0;
 	}
 
 	newPlayer() {
@@ -72,7 +76,7 @@ export default class Game {
 			this.spawnEnemy();
 			this.lastSpawnTime = currentTime;
 		}
-
+		this.gameTime = Math.round((currentTime - this.startTime)/1000);
 		for (const enemy of this.enemies) {
 			enemy.update(deltaTime);
 			enemy.setTarget(this.tank!);
@@ -89,6 +93,7 @@ export default class Game {
 		// À factoriser / améliorer / organiser!
 		Rocket.ROCKETS.forEach(rocket => rocket.move());
 		this.currentRockets = Rocket.ROCKETS;
+		this.score = this.gameTime * this.nbVaincus;
 	}
 
 
@@ -155,6 +160,7 @@ export default class Game {
 			for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 				if (isColliding(rocket.getHitbox(), enemy.getHitbox())) {
 					enemy.break();
+					this.nbVaincus++;
 					Rocket.ROCKETS = Rocket.ROCKETS.filter(r => r !== rocket);
 				}
 			}

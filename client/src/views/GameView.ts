@@ -19,9 +19,10 @@ export default class GameView extends View {
 	gameCanvas: HTMLCanvasElement;
 	gameContext: CanvasRenderingContext2D;
 	gameTimer: HTMLElement;
-
+	gameDefeated: HTMLElement;
+	nbVaincus: number;
 	tankImage : HTMLImageElement;
-
+	time:number;
 	player: { x: number, y: number } | null = null;
 	enemyImage: HTMLImageElement;
 	rocketImage: HTMLImageElement;
@@ -36,6 +37,7 @@ export default class GameView extends View {
 		super(element);
 
 		this.gameTimer = this.element.querySelector<HTMLSpanElement>("#gameTimer")!;
+		this.gameDefeated = this.element.querySelector<HTMLSpanElement>("#gameDefeated")!;
 		this.gameCanvas = this.element.querySelector<HTMLCanvasElement>('.gameCanvas')!;
 		this.gameContext = this.gameCanvas.getContext('2d')!;
 
@@ -62,8 +64,9 @@ export default class GameView extends View {
 		this.bonusImages["durability"].src = '/assets/image/items/cle.png';
 
 		this.bonuses = [];
-
-
+		
+		this.time = 0;
+		this.nbVaincus = 0;
 		// events server
 
 		socket.on("gameUpdate", game => {
@@ -74,6 +77,8 @@ export default class GameView extends View {
 				this.currentEnemies = game.enemies as BaseEnemy[];
 				this.currentRockets = game.currentRockets as Array<Rocket>;
 				this.bonuses = game.bonuses as Bonus[];
+				this.time = game.gameTime;
+				this.nbVaincus = game.nbVaincus;
 				this.drawScene();
 			}
 
@@ -129,9 +134,9 @@ export default class GameView extends View {
 		this.bonuses.forEach(bonus => {
 			this.renderBonus(bonus);
 		})	
-		const currentTime = performance.now();
-		const time = Math.round((currentTime - this.startTime)/1000);
-		this.gameTimer.innerText = `temps : ${time} s`;
+		
+		this.gameTimer.innerText = `temps : ${this.time} s`;
+		this.gameDefeated.innerText = `Vaincus : ${this.nbVaincus} ennemies`;
 	}
 
 	renderTank(tank: Tank) {

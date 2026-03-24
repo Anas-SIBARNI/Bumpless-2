@@ -49,6 +49,7 @@ setInterval(() => {
         game.update();
         if(game.tank && game.tank.durability <= 0){
             gameStarted = false;
+            io.emit('score', game.score);
         }
         io.emit("gameUpdate", game);
     }
