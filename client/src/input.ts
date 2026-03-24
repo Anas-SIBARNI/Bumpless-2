@@ -1,4 +1,5 @@
 import type { MoveInfo } from '../../common/types.ts';
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../../common/variables.ts';
 import { socket } from './main.ts';
 
 
@@ -80,8 +81,11 @@ function handleKeyUp(event: KeyboardEvent) {
 }
 
 function handleMouseMove(event: MouseEvent){
-    moveInfo.mouseX = event.offsetX;
-    moveInfo.mouseY = event.offsetY;
+    const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!;
+    const rect = canvas.getBoundingClientRect();
+
+    moveInfo.mouseX = (event.clientX - rect.left) * (CANVAS_WIDTH / rect.width);
+    moveInfo.mouseY = (event.clientY - rect.top) * (CANVAS_HEIGHT / rect.height);
 
     moveInfo.rotateLeft = false;
     moveInfo.rotateRight = false;

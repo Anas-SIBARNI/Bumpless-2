@@ -1,7 +1,7 @@
 import type { MoveInfo } from "./types.ts";
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from "./variables.ts";
 
-const MAX_DURABILITY = 5;
+const MAX_DURABILITY = 500;
 
 const MIN_SPEED = 1;
 const MAX_SPEED = 20;
