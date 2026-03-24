@@ -6,9 +6,15 @@ import type { MoveInfo, Hitbox } from "../common/types.ts";
 import { isColliding } from "../common/collision.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
+import DurabilityBonus from "./bonus/DurabilityBonus.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
+
+const AVAILABLE_BONUS_CLASSES = [
+	SpeedBonus,
+	DurabilityBonus
+];
 
 export default class Game {
 	tank: Tank | null;
@@ -163,7 +169,9 @@ export default class Game {
 				const x = Math.random() * (CANVAS_WIDTH - BONUS_SIZE);
 				const y = Math.random() * (CANVAS_HEIGHT - BONUS_SIZE);
 
-				const newBonus = new SpeedBonus(x, y); /// pour l'instant que bonus de speed
+				// Sélection aléatoire d'un bonus (parmi les différents type de bonus)
+				const RandomBonusClass = AVAILABLE_BONUS_CLASSES[Math.floor(Math.random() * AVAILABLE_BONUS_CLASSES.length)];
+				const newBonus = new RandomBonusClass(x, y);
 
 				this.bonuses.push(newBonus);
 				return true;

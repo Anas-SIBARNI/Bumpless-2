@@ -55,10 +55,11 @@ export default class GameView extends View {
 		// BONUS
 		this.bonusImages = {
 			"speed": new Image(),
-			"damage": new Image()
+			"durability": new Image()
 		};
 
 		this.bonusImages["speed"].src = '/assets/image/items/wheel.png';
+		this.bonusImages["durability"].src = '/assets/image/items/cle.png';
 
 		this.bonuses = [];
 
