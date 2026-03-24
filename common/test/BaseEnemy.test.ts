@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { BaseEnemy } from "../BaseEnemy.ts";
 import {describe , it} from "node:test";
+import Tank from "../Tank.ts";
 
 describe("BaseEnemy", () => {
     describe("Initialisation", () => {
@@ -8,34 +9,23 @@ describe("BaseEnemy", () => {
             const enemy = new BaseEnemy("test_enemy_1", 100, 200);
 
             assert.equal(enemy.id, "test_enemy_1");
-            assert.equal(enemy.x, 100);
-            assert.equal(enemy.y, 200);
+            assert.equal(enemy.position[0], 100);
+            assert.equal(enemy.position[1], 200);
             assert.equal(enemy.durability, 2);
             assert.equal(enemy.isBroken, false);
-            assert.equal(enemy.vx, 0);
-            assert.equal(enemy.vy, 0);
+            assert.equal(enemy.vector[0], 0);
+            assert.equal(enemy.vector[1], 0);
         });
     });
 
     describe("Déplacement (update)", () => {
-        it("devrait mettre à jour la position en fonction de la vélocité et du deltaTime", () => {
-            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
-            enemy.vx = 50;
-            enemy.vy = -10;
-
-            enemy.update(0.5);
-
-            assert.equal(enemy.x, 125);
-            assert.equal(enemy.y, 195);
-        });
-
         it("ne devrait pas bouger si l'ennemi est mort", () => {
             const enemy = new BaseEnemy("test_enemy_1", 100, 200);
-            enemy.vx = 50;
+            enemy.vector[0] = 50;
             enemy.break();
-            enemy.update(1);
+            enemy.update(1,new Tank(50,50));
 
-            assert.equal(enemy.x, 100);
+            assert.equal(enemy.position[0], 100);
         });
     });
 
