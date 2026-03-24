@@ -30,6 +30,7 @@ export default class GameView extends View {
 	currentRockets: Array<Rocket> = [];
 	bonusImages: Record<BonusType, HTMLImageElement>; // https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
 	bonuses: Bonus[];
+	startTime:number;
 	
 	constructor(element: HTMLElement) {
 		super(element);
@@ -76,7 +77,7 @@ export default class GameView extends View {
 			}
 
 		});
-
+		this.startTime = performance.now();
 	}
 
 	draw() {
@@ -108,6 +109,7 @@ export default class GameView extends View {
 
         // Restaurer l'état précédent du canvas
         this.gameContext.restore();
+		
 	}
 	drawScene() {
 		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
@@ -126,6 +128,9 @@ export default class GameView extends View {
 		this.bonuses.forEach(bonus => {
 			this.renderBonus(bonus);
 		})	
+		const currentTime = performance.now();
+		const time = Math.round((currentTime - this.startTime)/1000);
+		this.gameTimer.innerText = `temps : ${time} s`;
 	}
 
 	renderTank(tank: Tank) {
