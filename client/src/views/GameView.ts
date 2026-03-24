@@ -21,7 +21,7 @@ export default class GameView extends View {
 	gameTimer: HTMLElement;
 
 	tankImage : HTMLImageElement;
-
+	time:number;
 	player: { x: number, y: number } | null = null;
 	enemyImage: HTMLImageElement;
 	rocketImage: HTMLImageElement;
@@ -61,7 +61,8 @@ export default class GameView extends View {
 		this.bonusImages["speed"].src = '/assets/image/items/wheel.png';
 
 		this.bonuses = [];
-
+		
+		this.time = 0;
 
 		// events server
 
@@ -73,6 +74,7 @@ export default class GameView extends View {
 				this.currentEnemies = game.enemies as BaseEnemy[];
 				this.currentRockets = game.currentRockets as Array<Rocket>;
 				this.bonuses = game.bonuses as Bonus[];
+				this.time = game.gameTime;
 				this.drawScene();
 			}
 
@@ -128,9 +130,8 @@ export default class GameView extends View {
 		this.bonuses.forEach(bonus => {
 			this.renderBonus(bonus);
 		})	
-		const currentTime = performance.now();
-		const time = Math.round((currentTime - this.startTime)/1000);
-		this.gameTimer.innerText = `temps : ${time} s`;
+		
+		this.gameTimer.innerText = `temps : ${this.time} s`;
 	}
 
 	renderTank(tank: Tank) {
