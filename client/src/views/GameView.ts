@@ -87,7 +87,7 @@ export default class GameView extends View {
 
 	show() {
 		super.show();
-		const userName = sessionStorage.getItem('userName') || window.prompt('Veuillez entrer votre pseudo', '') || DEFAULT_USERNAME;
+		const userName = sessionStorage.getItem('userName') || DEFAULT_USERNAME;
 		socket.emit('playerJoin', userName);
 		initInputs();
 	}
