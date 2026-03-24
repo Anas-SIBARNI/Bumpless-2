@@ -2,7 +2,6 @@ import http from 'http';
 import { Server as IOServer } from 'socket.io';
 import { env } from 'node:process';
 import Game from './Game.ts';
-import Rocket from '../common/Rocket.ts';
 
 const port = 8000;
 
@@ -42,6 +41,8 @@ io.on('connection', socket => {
 });
 
 
+
+
 // Boucle de jeu côté serveur ~60 FPS
 setInterval(() => {
     if (gameStarted) {
@@ -50,18 +51,7 @@ setInterval(() => {
             gameStarted = false;
         }
         io.emit("gameUpdate", game);
-        updateTank();
-        io.emit("enemiesUpdate", game.enemies);
-        io.emit("rocketsUpdate", Rocket.ROCKETS);
     }
 
 }, 1000 / 60);
 
-export function updateTank(){
-    if(game.tank)
-        io.emit("tankUpdate", game.tank);
-}
-
-export function updateRocket(){
-    io.emit("tankUpdate", Rocket.ROCKETS);
-}
