@@ -33,8 +33,8 @@ io.on('connection', socket => {
         console.log(`Déconnexion du client ${socket.id}`);
     });
 
-    socket.on('directionUpdate', (direction) => {
-        game.updateMoveInfo(direction);
+    socket.on('moveInfoUpdate', (moveInfo) => {
+        game.updateMoveInfo(moveInfo);
     });
 
 

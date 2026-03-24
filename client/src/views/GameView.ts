@@ -6,11 +6,10 @@ import type { BaseEnemy } from '../../../common/BaseEnemy.ts';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../common/variables.ts";
 import type Bonus from '../../../common/Bonus.ts';
 import type { BonusType } from '../../../common/types.ts';
-import type { List } from 'postcss/lib/list';
 import Router from '../Router.ts';
 
 const DEFAULT_USERNAME = "Joueur1";
-const DEFAULT_IMAGE_SRC = '/img/tank.png';
+const DEFAULT_IMAGE_SRC = '/img/tank-droite.png';
 const ENEMY_IMAGE_SRC = '/img/tank.png';
 
 export default class GameView extends View {

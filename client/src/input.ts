@@ -8,8 +8,8 @@ const moveInfo : MoveInfo = {
     moveForward: false,
     moveBack: false,
 
-    mouseX: 0,
-    mouseY: 0
+    mouseX: undefined,
+    mouseY: undefined
 }
 
 function emitMoveInfo() {

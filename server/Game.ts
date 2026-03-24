@@ -28,8 +28,8 @@ export default class Game {
 			moveForward: false,
 			moveBack: false,
 
-			mouseX: 0,
-			mouseY: 0
+			mouseX: undefined,
+			mouseY: undefined
 		};
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;
@@ -41,7 +41,7 @@ export default class Game {
 	}
 
 	newPlayer() {
-		this.tank = new Tank(50, 50);
+		this.tank = new Tank(150, 150);
 	}
 
 	updateMoveInfo(moveInfo: MoveInfo) {
