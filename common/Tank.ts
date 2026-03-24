@@ -79,33 +79,28 @@ export default class Tank {
                 this.pos_y -= Math.sin(this.angle) * this.speed;
             }
 
-            // limites canvas
-            this.pos_x = Math.max(0, Math.min(CANVAS_WIDTH - this.width, this.pos_x));
-            this.pos_y = Math.max(0, Math.min(CANVAS_HEIGHT - this.height, this.pos_y));
-
             this.lastMoveInfo = moveInfo;
         }
 
-        // else {
-        //     // sinon décélération
-        //     this.decelerate();
+        else {
+            // sinon décélération
+            this.decelerate();
 
-        //     if(this.lastMoveInfo.right && this.pos_x + this.width < CANVAS_WIDTH) {
-        //         this.pos_x += this.speed;
-        //     }
-    
-        //     if(this.lastMoveInfo.left && this.pos_x > 0) {
-        //         this.pos_x -= this.speed;
-        //     }
-    
-        //     if(this.lastMoveInfo.up && this.pos_y > 0) {
-        //         this.pos_y -= this.speed;
-        //     }
-    
-        //     if(this.lastMoveInfo.down && this.pos_y + this.height < CANVAS_HEIGHT) {
-        //         this.pos_y += this.speed;
-        //     }
-        // }
+            if(this.lastMoveInfo.moveForward){
+                this.pos_x += Math.cos(this.angle) * this.speed;
+                this.pos_y += Math.sin(this.angle) * this.speed;
+            }
+
+            if(this.lastMoveInfo.moveBack){
+                this.pos_x -= Math.cos(this.angle) * this.speed;
+                this.pos_y -= Math.sin(this.angle) * this.speed;
+            }
+
+        }
+
+        // limites canvas
+        this.pos_x = Math.max(0, Math.min(CANVAS_WIDTH - this.width, this.pos_x));
+        this.pos_y = Math.max(0, Math.min(CANVAS_HEIGHT - this.height, this.pos_y));
     }
 
     moveTankMouse(moveInfo : MoveInfo){
