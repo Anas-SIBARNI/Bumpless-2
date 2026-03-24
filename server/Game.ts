@@ -52,42 +52,45 @@ export default class Game {
 
 	}
 
-	newPlayer() {
-		this.tank = new Tank(150, 150);
-	}
-
 	updateMoveInfo(moveInfo: MoveInfo) {
 		this.currentMoveInfo = moveInfo;
 	}
 
 	update() {
+		// TIMER
 		const currentTime = performance.now();
 		const deltaTime = (currentTime - this.lastTime) / 1000;
 		this.lastTime = currentTime;
 
+		// DÉPLACEMENT TANK
 		if (this.tank) {
 			this.moveTank(this.currentMoveInfo);
 		}
+
+		// GESTION DES TANKS ENNEMIES
 		if (currentTime - this.lastSpawnTime > SPAWN_RATE) {
-			this.spawnEnemy();
+			this.manageNewEnemy();
 			this.lastSpawnTime = currentTime;
 		}
 
-		for (const enemy of this.enemies) {
-			enemy.update(deltaTime, this.tank!);
-		}
-		this.checkCollisions();
+		for (const enemy of this.enemies) enemy.update(deltaTime, this.tank!);
 
 		this.enemies = this.enemies.filter(enemy => {
 			const isOutOfBounds = enemy.position[0] < -100;
 			return !enemy.isBroken && !isOutOfBounds;
 		});
-
-		this.newBonus();
-
+		
+		// BONUS
+		this.manageNewBonus();
+		
+		// ROCKETS
 		// À factoriser / améliorer / organiser!
 		Rocket.ROCKETS.forEach(rocket => rocket.move());
 		this.currentRockets = Rocket.ROCKETS;
+
+		// COLLISIONS
+		this.checkCollisions();
+
 	}
 
 
@@ -102,15 +105,7 @@ export default class Game {
 		}
 	}
 
-	spawnEnemy() {
-		this.enemyIdCounter++;
-		const id = `enemy_${this.enemyIdCounter}`;
-		const randomY = Math.random() * CANVAS_HEIGHT;
-		const startX = CANVAS_WIDTH - 50;
-		const enemy = new BaseEnemy(id, startX, randomY);
-		enemy.vector[0] = -100;
-		this.enemies.push(enemy);
-	}
+	
 
 	checkCollisions() {
 		if (!this.tank) return;
@@ -160,7 +155,11 @@ export default class Game {
 		}
 	}
 
-	newBonus(): boolean {
+	manageNewPlayer() {
+		this.tank = new Tank(150, 150);
+	}
+
+	manageNewBonus(): boolean {
 		// return true si nouveau bonus 
 
 		if (this.bonuses.length < NB_MAX_BONUSES) {
@@ -178,6 +177,16 @@ export default class Game {
 			}
 		}
 		return false;
+	}
+
+	manageNewEnemy() {
+		this.enemyIdCounter++;
+		const id = `enemy_${this.enemyIdCounter}`;
+		const randomY = Math.random() * CANVAS_HEIGHT;
+		const startX = CANVAS_WIDTH - 50;
+		const enemy = new BaseEnemy(id, startX, randomY);
+		enemy.vector[0] = -100;
+		this.enemies.push(enemy);
 	}
 
 }

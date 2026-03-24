@@ -25,7 +25,7 @@ io.on('connection', socket => {
 
     socket.on('playerJoin', (username) => {
         console.log(`${username} a rejoint le jeu !`);
-        game.newPlayer();
+        game.manageNewPlayer();
         gameStarted = true;
     });
 
