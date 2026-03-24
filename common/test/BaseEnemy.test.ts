@@ -19,11 +19,22 @@ describe("BaseEnemy", () => {
     });
 
     describe("Déplacement (update)", () => {
+        it("devrait mettre à jour la position en fonction de la vélocité et du deltaTime", () => {
+            const enemy = new BaseEnemy("test_enemy_1", 100, 200);
+            enemy.vector[0] = 50;
+            enemy.vector[1] = -10;
+
+            enemy.update(0.5);
+
+            assert.equal(enemy.position[0], 125);
+            assert.equal(enemy.position[1], 195);
+        });
+
         it("ne devrait pas bouger si l'ennemi est mort", () => {
             const enemy = new BaseEnemy("test_enemy_1", 100, 200);
             enemy.vector[0] = 50;
             enemy.break();
-            enemy.update(1,new Tank(50,50));
+            enemy.update(1);
 
             assert.equal(enemy.position[0], 100);
         });

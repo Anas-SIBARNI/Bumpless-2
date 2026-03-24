@@ -25,10 +25,9 @@ export class BaseEnemy {
         this.vector = [0, 0];
     }
 
-    public update(deltaTime: number, target: Tank): void {
+    public update(deltaTime: number): void {
         if (this.isBroken) return;
 
-        this.setTarget(target);
         this.position[0] += this.vector[0] * deltaTime * this.SPEED;
         this.position[1] += this.vector[1] * deltaTime * this.SPEED;
     }

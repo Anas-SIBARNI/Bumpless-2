@@ -74,7 +74,8 @@ export default class Game {
 		}
 
 		for (const enemy of this.enemies) {
-			enemy.update(deltaTime, this.tank!);
+			enemy.update(deltaTime);
+			enemy.setTarget(this.tank!);
 		}
 		this.checkCollisions();
 
