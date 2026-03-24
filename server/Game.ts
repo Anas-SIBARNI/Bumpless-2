@@ -7,6 +7,7 @@ import { isColliding } from "../common/collision.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
 import DurabilityBonus from "./bonus/DurabilityBonus.ts";
+import { EnemyMove } from "../common/EnemyMove.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -184,7 +185,7 @@ export default class Game {
 		const id = `enemy_${this.enemyIdCounter}`;
 		const randomY = Math.random() * CANVAS_HEIGHT;
 		const startX = CANVAS_WIDTH - 50;
-		const enemy = new BaseEnemy(id, startX, randomY);
+		const enemy = new EnemyMove(id, startX, randomY);
 		enemy.vector[0] = -100;
 		this.enemies.push(enemy);
 	}
