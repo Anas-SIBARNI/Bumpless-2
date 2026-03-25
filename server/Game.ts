@@ -1,6 +1,6 @@
 import { BaseEnemy } from "../common/BaseEnemy.ts";
 import type Bonus from "../common/Bonus.ts";
-import Rocket from "../common/Rocket.ts";
+import Rocket, { DELAY_ROCKET, DURATION_ROCKET, MAX_NUMBER_ROCKETS } from "../common/Rocket.ts";
 import Tank from "../common/Tank.ts";
 import type { MoveInfo, Hitbox } from "../common/types.ts";
 import { isColliding } from "../common/collision.ts";
@@ -23,7 +23,7 @@ export default class Game {
 	currentMoveInfo: MoveInfo;
 	enemies: BaseEnemy[];
 	bonuses: Array<Bonus>;
-	currentRockets: Array<Rocket>;
+	rockets: Array<Rocket>;
 
 	lastTime: number;
 	lastSpawnTime: number;
@@ -49,7 +49,7 @@ export default class Game {
 		this.enemies = [];
 
 		this.bonuses = [];
-		this.currentRockets = [];
+		this.rockets = [];
 
 	}
 
@@ -80,14 +80,12 @@ export default class Game {
 			const isOutOfBounds = enemy.position[0] < -100;
 			return !enemy.isBroken && !isOutOfBounds;
 		});
-		
+
 		// BONUS
 		this.manageNewBonus();
-		
+
 		// ROCKETS
-		// À factoriser / améliorer / organiser!
-		Rocket.ROCKETS.forEach(rocket => rocket.move());
-		this.currentRockets = Rocket.ROCKETS;
+		this.manageRockets();
 
 		// COLLISIONS
 		this.checkCollisions();
@@ -100,13 +98,12 @@ export default class Game {
 			// si mode clavier
 			if (direction.mouseX == null) { this.tank.moveTankKeyboard(direction); }
 			else { this.tank.moveTankMouse(direction); }
-			if (direction.shoot) { new Rocket(this.tank!); }
 		} else {
 			console.log("déplacement impossible tank non instancié !");
 		}
 	}
 
-	
+
 
 	checkCollisions() {
 		if (!this.tank) return;
@@ -146,11 +143,11 @@ export default class Game {
 	}
 
 	checkCollisionsRocket(): void {
-		for (const rocket of Rocket.ROCKETS) {
+		for (const rocket of this.rockets) {
 			for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 				if (isColliding(rocket.getHitbox(), enemy.getHitbox())) {
 					enemy.break();
-					Rocket.ROCKETS = Rocket.ROCKETS.filter(r => r !== rocket);
+					this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
 				}
 			}
 		}
@@ -188,6 +185,26 @@ export default class Game {
 		const enemy = new EnemyMove(id, startX, randomY);
 		enemy.vector[0] = -100;
 		this.enemies.push(enemy);
+	}
+
+	manageRockets() {
+		// supprimer les rockets qui ont dépassé leur temps
+		this.rockets.filter(rocket => Date.now() - rocket.spawnTime < DURATION_ROCKET);
+
+		// ne pas dépasser MAX_NUMBER_ROCKETS rockets dans le jeu en simultané
+		if (this.rockets.length > MAX_NUMBER_ROCKETS) this.rockets.shift();
+	
+		// déplacement de toutes les rockets
+		this.rockets.forEach(rocket => rocket.move());
+
+		// gérer tir joueur
+		if (this.currentMoveInfo.shoot){
+			if (this.rockets.filter(rocket => rocket.sender === this.tank && Date.now() - rocket.spawnTime < DELAY_ROCKET).length === 0) {
+				this.rockets.push(new Rocket(this.tank!));
+			}
+		} ;
+
+
 	}
 
 }

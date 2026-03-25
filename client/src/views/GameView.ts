@@ -21,15 +21,15 @@ export default class GameView extends View {
 	gameTimer: HTMLElement;
 
 	tankImage : HTMLImageElement;
-
-	player: { x: number, y: number } | null = null;
 	enemyImage: HTMLImageElement;
 	rocketImage: HTMLImageElement;
+	bonusImages: Record<BonusType, HTMLImageElement>; // https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
+
 	currentTank: Tank | null = null;
 	currentEnemies: Array<BaseEnemy> = [];
 	currentRockets: Array<Rocket> = [];
-	bonusImages: Record<BonusType, HTMLImageElement>; // https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
-	bonuses: Bonus[];
+	currentBonuses: Bonus[];
+
 	startTime:number;
 	
 	constructor(element: HTMLElement) {
@@ -61,19 +61,19 @@ export default class GameView extends View {
 		this.bonusImages["speed"].src = '/assets/image/items/wheel.png';
 		this.bonusImages["durability"].src = '/assets/image/items/cle.png';
 
-		this.bonuses = [];
+		this.currentBonuses = [];
 
 
 		// events server
-
 		socket.on("gameUpdate", game => {
-			if(game.tank.durability <=0){
+			if(game.tank.durability <= 0){
 				Router.navigate("/rejouer");
+				// ajouter un game.end() ?
 			}else{
-				this.currentTank = game.tank;
+				this.currentTank 	= game.tank as Tank;
 				this.currentEnemies = game.enemies as BaseEnemy[];
-				this.currentRockets = game.currentRockets as Array<Rocket>;
-				this.bonuses = game.bonuses as Bonus[];
+				this.currentRockets = game.rockets as Array<Rocket>;
+				this.currentBonuses = game.bonuses as Bonus[];
 				this.drawScene();
 			}
 
@@ -126,9 +126,10 @@ export default class GameView extends View {
 		this.currentRockets.forEach(rocket => this.renderRocket(rocket));
 
 		// dessiner tous les bonus
-		this.bonuses.forEach(bonus => {
+		this.currentBonuses.forEach(bonus => {
 			this.renderBonus(bonus);
 		})	
+
 		const currentTime = performance.now();
 		const time = Math.round((currentTime - this.startTime)/1000);
 		this.gameTimer.innerText = `temps : ${time} s`;

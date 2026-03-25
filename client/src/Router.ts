@@ -6,7 +6,7 @@ import type {Route} from '../../common/types';
 export default class Router {
 	/**
 	 * Tableau des routes/vues de l'application.
-	 * @example `Router.routes = [{ path: '/help', view: helpView, title: 'Support' }]`
+	 * @example `Router.routes = [{ path: '/game', view: gameView, title: 'Jeu' }]`
 	 */
 	static routes : Route[] = [];
 	static currentRoute: Route;
