@@ -25,7 +25,7 @@ export default class Rocket {
             this.sender.position[0] + this.sender.width / 2,
             this.sender.position[1] + this.sender.height / 2
         ];
-        this.vector = this.getVector(this.sender.angle);
+        this.vector = Rocket.getVector(this.sender.angle + (Math.random() * 1) - 0.05);
 
         if (Rocket.ROCKETS.filter(r => r.sender === this.sender && Date.now() - r.spawnTime < Rocket.DELAY).length === 0) {
             Rocket.ROCKETS.push(this);
