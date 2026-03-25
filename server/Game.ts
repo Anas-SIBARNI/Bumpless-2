@@ -91,7 +91,7 @@ export default class Game {
 		const deltaTime = (currentTime - this.lastTime) / 1000;
 		this.lastTime = currentTime;
 
-		// MODIFICATION : On boucle sur tous les tanks pour les faire bouger
+		//  On boucle sur tous les tanks pour les faire bouger
 		for (const [id, tank] of this.tanks.entries()) {
 			const moveInfo = this.playerMoveInfos.get(id);
 			if (moveInfo) {
@@ -105,17 +105,38 @@ export default class Game {
 		}
 
 		this.gameTime = Math.round((currentTime - this.startTime)/1000);
+		// 1. On transforme les valeurs de la Map en tableau UNE SEULE FOIS avant la boucle
+		const availableTanks = Array.from(this.tanks.values());
 
-		// MODIFICATION : Renommé enemies en ennemies
 		for (const enemy of this.ennemies) {
 			enemy.update(deltaTime);
 
-			// MODIFICATION : Comme il n'y a plus de "this.tank", l'ennemi cible le premier tank de la liste (ou le plus proche)
-			if (this.tanks.size > 0) {
-				const firstAvailableTank = this.tanks.values().next().value;
-				if(firstAvailableTank){
-					enemy.setTarget(firstAvailableTank);
+            // On s'assure qu'il y a au moins un joueur
+			if (availableTanks.length > 0) {
+				// 1. On prend le premier tank par défaut
+				let closestTank = availableTanks[0];
+
+				// On calcule sa distance
+				let dx = closestTank.position[0] - enemy.position[0];
+				let dy = closestTank.position[1] - enemy.position[1];
+				let minDistanceSquared = dx * dx + dy * dy;
+
+				// 2. On boucle sur le RESTE des tanks (en commençant à l'index 1)
+				for (let i = 1; i < availableTanks.length; i++) {
+					const tank = availableTanks[i];
+					const currentDx = tank.position[0] - enemy.position[0];
+					const currentDy = tank.position[1] - enemy.position[1];
+					const distanceSquared = currentDx * currentDx + currentDy * currentDy;
+
+					// Si on trouve plus proche, on met à jour
+					if (distanceSquared < minDistanceSquared) {
+						minDistanceSquared = distanceSquared;
+						closestTank = tank;
+					}
 				}
+
+				// On assigne la cible finale
+				enemy.setTarget(closestTank);
 			}
 		}
 
