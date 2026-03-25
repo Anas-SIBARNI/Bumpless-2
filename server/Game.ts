@@ -11,6 +11,8 @@ import DurabilityBonus from "./bonus/DurabilityBonus.ts";
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
 
+const ROCKET_GUIDE_FACTOR = 0.05;
+
 const AVAILABLE_BONUS_CLASSES = [
 	SpeedBonus,
 	DurabilityBonus
@@ -50,7 +52,7 @@ export default class Game {
 		this.enemies = [];
 
 		this.bonuses = [];
-		this.currentRockets = [];
+		this.currentRockets = Rocket.ROCKETS;
 		this.gameTime = 0;
 		this.score = 0;
 		this.nbVaincus=0;
@@ -90,7 +92,14 @@ export default class Game {
 
 		this.newBonus();
 
-		// À factoriser / améliorer / organiser!
+		if (this.enemies.length > 0) {
+			Rocket.ROCKETS.forEach((rocket, i) => {
+				const targetIndex = Math.min(i, this.enemies.length - 1);
+				const vec = Rocket.computeVec(this.enemies[targetIndex].position, rocket.position);
+				rocket.getVectorDynamic(vec, ROCKET_GUIDE_FACTOR);
+			});
+		}
+
 		Rocket.ROCKETS.forEach(rocket => rocket.move());
 		this.currentRockets = Rocket.ROCKETS;
 		this.score = this.gameTime * this.nbVaincus;

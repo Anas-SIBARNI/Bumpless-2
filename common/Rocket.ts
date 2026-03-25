@@ -16,6 +16,8 @@ export default class Rocket {
     height: number;
     spawnTime: number;
 
+    targetPosition: [number, number] | null = null;
+
     constructor(sender: Tank) {
         this.spawnTime = Date.now();
         this.sender = sender;
@@ -40,12 +42,28 @@ export default class Rocket {
         this.position[1] += this.vector[1] * Rocket.SPEED;
     }
 
-    getVector(angle: number): [number, number] {
+    static getVector(angle: number): [number, number] {
         return [Math.cos(angle), Math.sin(angle)];
+    }
+
+    getVectorDynamic(target: [number, number], factor: number): void {
+        this.vector[0] += (target[0] - this.vector[0]) * factor;
+        this.vector[1] += (target[1] - this.vector[1]) * factor;
     }
 
     getAngle(): number {
         return Math.atan2(this.vector[1], this.vector[0]);
+    }
+
+    setAngle(angle: number): void {
+        this.vector = Rocket.getVector(angle);
+    }
+
+    static computeVec(a: [number, number], b: [number, number]): [number, number] {
+        const dx = a[0] - b[0];
+        const dy = a[1] - b[1];
+        const length = Math.sqrt(dx * dx + dy * dy);
+        return [dx / length, dy / length];
     }
 
     static limitRockets(): void {
