@@ -173,8 +173,7 @@ export default class Game {
 	}
 
 	checkCollisions() {
-		// MODIFICATION : On boucle sur TOUS les tanks pour vérifier leurs collisions
-		for (const tank of this.tanks.values()) {
+		for (const [id, tank] of this.tanks.entries()) {
 			const tankHitbox: Hitbox = {
 				minX: tank.position[0],
 				maxX: tank.position[0] + tank.width,
@@ -182,19 +181,37 @@ export default class Game {
 				maxY: tank.position[1] + tank.height
 			};
 
-			this.checkCollisionsEnemies(tank, tankHitbox);
-			this.checkCollisionsBonus(tank, tankHitbox);
+
+			this.checkCollisionsEnemies(id, tankHitbox);
+
+			// on ne vérifie les bonus QUE si le tank est toujours en vie
+			if (this.tanks.has(id)) {
+				this.checkCollisionsBonus(tank, tankHitbox);
+			}
 		}
 
-		// Les roquettes se vérifient une seule fois de manière globale
 		this.checkCollisionsRocket();
 	}
 
-	checkCollisionsEnemies(tank: Tank, tankHitbox: Hitbox): void {
+	checkCollisionsEnemies(tankId: string, tankHitbox: Hitbox): void {
+		// 1. On récupère le tank à jour depuis la Map
+		const tank = this.tanks.get(tankId);
+
+		// S'il n'existe pas (ou plus), on arrête tout de suite
+		if (!tank) return;
+
 		for (const enemy of this.ennemies.filter(e => !e.isBroken)) {
 			if (isColliding(tankHitbox, enemy.getHitbox())) {
 				enemy.break();
 				tank.takeDamage(enemy.contactDamage);
+
+				if (tank.durability <= 0) {
+					this.removePlayer(tankId);
+
+					// 2. TRÈS IMPORTANT : On sort de la boucle des ennemis !
+					// Le tank est détruit, il ne peut plus subir d'autres collisions cette frame-ci.
+					break;
+				}
 			}
 		}
 	}
