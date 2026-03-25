@@ -63,16 +63,27 @@
       </div>
 
       <div
-        class="border-2 border-game-border px-3 py-5 flex-col text-center rounded-lg transition delay-30 duration-150 ease-in-out hover:scale-103">
+              class="border-2 border-game-border px-3 py-5 flex-col text-center rounded-lg transition delay-30 duration-150 ease-in-out hover:scale-103">
 
-            <h3 class=" text-game-primary text-3xl italic">Multi-Joueur</h3>
+        <h3 class=" text-game-primary text-3xl italic">Multi-Joueur</h3>
 
-        <div class="border-2 border-game-border rounded-lg my-2 h-35">
-          <!-- Ajouter une image du jeu multi -->
+        <div class="border-2 border-game-border rounded-lg my-2 h-20 flex items-center justify-center">
+          <!-- image du jeu multi-->
         </div>
 
-        <a href="/" class="inline-block text-game-primary py-2 px-10 border-2 border-game-accent rounded-xl my-2 cursor-pointer"> Jouer
-        </a>
+        <div class="flex flex-col gap-2 mt-4">
+          <input
+                  id="roomNameInput"
+                  class="border-2 border-game-border rounded-xl p-2 text-lg text-game-primary font-bold bg-transparent outline-none text-center placeholder-game-border"
+                  placeholder="Nom de la salle..."
+                  value="Salle 1"
+          />
+          <button
+                  id="btnMultiplayer"
+                  class="text-game-primary py-2 px-10 border-2 border-game-accent rounded-xl cursor-pointer hover:bg-game-primary hover:text-white transition-colors font-bold">
+            Créer / Rejoindre
+          </button>
+        </div>
 
       </div>
 

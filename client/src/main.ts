@@ -14,6 +14,7 @@ const creditsView = new CreditsView(document.querySelector(".view.credits")!);
 const rejouerView = new RejouerView(document.querySelector(".view.rejouer")!);
 const gameView = new GameView(document.querySelector(".view.game")!);
 
+const pseudoInput = document.querySelector('.pseudoInput') as HTMLInputElement;
 // mise en place du Router
 const routes = [
 	{ path: '/', view: homeView, title: 'Accueil' },
@@ -30,12 +31,38 @@ const links = document.querySelectorAll<HTMLAnchorElement>('a');
 links.forEach((link: HTMLAnchorElement) => {
 	link.addEventListener('click', e => {
 		e.preventDefault();
+		// On vérifie si le lien cliqué est le bouton "Jouer" du mode Solo
+		if (link.classList.contains('jouerSolo')) {
+			const pseudo = pseudoInput.value.trim() || "Joueur_Solo";
+
+			// On génère un nom de salle unique
+			const uniqueSoloRoom = "solo_" + Math.random().toString(36).substring(2, 9);
+
+			// On prévient le serveur de créer et rejoindre cette salle
+			socket.emit('joinRoom', uniqueSoloRoom, pseudo);
+		}
 		Router.navigate(link.pathname);
 	});
 });
+
 // chargement de la vue initiale selon l'URL demandée par l'utilisateur.rice (Deep linking)
 Router.navigate(window.location.pathname, true);
 
 // gestion des boutons précédent/suivant du navigateur (History API)
 window.onpopstate = () => Router.navigate(document.location.pathname, true);
 
+const btnMultiplayer = document.getElementById('btnMultiplayer') as HTMLButtonElement;
+const roomInput = document.getElementById('roomNameInput') as HTMLInputElement;
+btnMultiplayer.addEventListener('click', () => {
+	const roomName = roomInput.value.trim();
+	const pseudo = pseudoInput.value.trim();
+
+	if (roomName !== "" && pseudo !== "") {
+		Router.navigate('/game');
+
+		// On envoie la demande au serveur
+		socket.emit('joinRoom', roomName, pseudo);
+	} else {
+		alert("Veuillez entrer un pseudo et un nom de salle !");
+	}
+})

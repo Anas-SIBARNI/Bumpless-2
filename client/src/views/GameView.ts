@@ -27,14 +27,18 @@ export default class GameView extends View {
 	player: { x: number, y: number } | null = null;
 	enemyImage: HTMLImageElement;
 	rocketImage: HTMLImageElement;
+
+	// MODIFICATION : Remplacement de currentTank par un dictionnaire currentTanks
+	currentTanks: Record<string, Tank> = {};
+
 	targetImage: HTMLImageElement;
 	currentTank: Tank | null = null;
 	currentEnemies: Array<BaseEnemy> = [];
 	currentRockets: Array<Rocket> = [];
-	bonusImages: Record<BonusType, HTMLImageElement>; // https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type
+	bonusImages: Record<BonusType, HTMLImageElement>;
 	bonuses: Bonus[];
 	startTime:number;
-	
+
 	constructor(element: HTMLElement) {
 		super(element);
 
@@ -74,12 +78,15 @@ export default class GameView extends View {
 		this.nbVaincus = 0;
 		// events server
 
+		// MODIFICATION : Écoute de "gameUpdate" avec la nouvelle structure
 		socket.on("gameUpdate", game => {
-			if(game.tank.durability <=0){
+			if(game.isGameOver){
 				Router.navigate("/rejouer");
-			}else{
-				this.currentTank = game.tank;
-				this.currentEnemies = game.enemies as BaseEnemy[];
+			} else {
+				this.currentTanks = game.tanks;
+
+				this.currentEnemies = game.ennemies;
+
 				this.currentRockets = game.currentRockets as Array<Rocket>;
 				this.bonuses = game.bonuses as Bonus[];
 				this.time = game.gameTime;
@@ -97,38 +104,22 @@ export default class GameView extends View {
 
 	show() {
 		super.show();
-		const userName = sessionStorage.getItem('userName') || DEFAULT_USERNAME;
-		socket.emit('playerJoin', userName);
+
+		// Retrait de la ligne `socket.emit('playerJoin', userName);`
+		// L'envoi se fait désormais dans main.ts (bouton Solo ou bouton Créer/Rejoindre)
+
 		this.resizeCanvas();
-    	window.addEventListener('resize', () => this.resizeCanvas());
+		window.addEventListener('resize', () => this.resizeCanvas());
 		initInputs();
 	}
 
-	render(tank: Tank){
-		this.gameContext.save();
 
-        // Déplacer l'origine du canvas au centre du tank
-        this.gameContext.translate(tank.position[0] + tank.width / 2, tank.position[1] + tank.height / 2);
-
-        // Appliquer la rotation
-        this.gameContext.rotate(tank.angle);
-
-        // Dessiner l'image du tank, en ajustant ses coordonnées car l'origine est maintenant au centre
-        this.gameContext.drawImage(
-            this.tankImage,
-            -tank.width / 2, // Ajuster X
-            -tank.height / 2, // Ajuster Y
-        );
-
-        // Restaurer l'état précédent du canvas
-        this.gameContext.restore();
-		
-	}
 	drawScene() {
 		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
 
-		if (this.currentTank) {
-			this.renderTank(this.currentTank);
+		//  On boucle sur TOUS les tanks du dictionnaire pour les dessiner
+		for (const id in this.currentTanks) {
+			this.renderTank(this.currentTanks[id]);
 		}
 
 		for (const enemy of this.currentEnemies) {
@@ -137,11 +128,10 @@ export default class GameView extends View {
 
 		this.currentRockets.forEach(rocket => this.renderRocket(rocket));
 
-		// dessiner tous les bonus
 		this.bonuses.forEach(bonus => {
 			this.renderBonus(bonus);
-		})	
-		
+		});
+
 		this.gameTimer.innerText = `temps : ${this.time} s`;
 		this.gameDefeated.innerText = `Vaincus : ${this.nbVaincus} ennemies`;
 	}
@@ -183,20 +173,20 @@ export default class GameView extends View {
 		this.gameContext.rotate(angle);
 		this.gameContext.drawImage(
 			this.rocketImage,
-			rocket.width,  // dx: centré horizontalement
-			-rocket.height/2,     // dy: ancre au bas (pointe vers le haut)
-			rocket.width,       // dw
-			rocket.height       // dh
+			rocket.width,
+			-rocket.height/2,
+			rocket.width,
+			rocket.height
 		);
 		this.gameContext.restore();
 
 		if (rocket.targetPosition) {
 			this.gameContext.save();
 			this.gameContext.translate(rocket.targetPosition[0], rocket.targetPosition[1]);
-			
+
 			const pulse = 1.3 + Math.sin(Date.now() / 400) * 0.90; // oscille entre 0.8 et 1.2
 			const size = rocket.width * pulse;
-			
+
 			this.gameContext.drawImage(
 				this.targetImage,
 				-size / 2,
@@ -214,25 +204,16 @@ export default class GameView extends View {
 
 		if (img) {
 			this.gameContext.save();
-
-			// Déplacer l'origine du canvas au centre du bonus
 			this.gameContext.translate(bonus.position[0] + bonus.width / 2, bonus.position[1] + bonus.height / 2);
-
-			// Appliquer la rotation
 			this.gameContext.rotate(bonus.angle);
-
-			// Dessiner l'image du bonus, en ajustant ses coordonnées car l'origine est maintenant au centre
 			this.gameContext.drawImage(
 				img,
-				-bonus.width / 2, // Ajuster X
-				-bonus.height / 2, // Ajuster Y
+				-bonus.width / 2,
+				-bonus.height / 2,
 				bonus.width,
 				bonus.height
 			);
-
-			// Restaurer l'état précédent du canvas
 			this.gameContext.restore();
-
 		} else console.log("problème image bonus");
 	}
 
@@ -248,7 +229,4 @@ export default class GameView extends View {
 			this.gameCanvas.style.height = (W * CANVAS_HEIGHT / CANVAS_WIDTH) + 'px';
 		}
 	}
-
 }
-
-
