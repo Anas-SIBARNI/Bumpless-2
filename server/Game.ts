@@ -97,6 +97,7 @@ export default class Game {
 				const targetIndex = Math.min(i, this.enemies.length - 1);
 				const vec = Rocket.computeVec(this.enemies[targetIndex].position, rocket.position);
 				rocket.getVectorDynamic(vec, ROCKET_GUIDE_FACTOR);
+				rocket.targetPosition = this.enemies[targetIndex].position;
 			});
 		}
 

@@ -13,6 +13,7 @@ const DEFAULT_USERNAME = "Joueur1";
 const DEFAULT_IMAGE_SRC = '/img/tank-droite.png';
 const ENEMY_IMAGE_SRC = '/img/tank.png';
 const ROCKET_IMAGE_SRC = 'assets/image/items/missile.png';
+const TARGET_IMAGE_SRC = 'assets/image/items/target.png';
 
 
 export default class GameView extends View {
@@ -26,6 +27,7 @@ export default class GameView extends View {
 	player: { x: number, y: number } | null = null;
 	enemyImage: HTMLImageElement;
 	rocketImage: HTMLImageElement;
+	targetImage: HTMLImageElement;
 	currentTank: Tank | null = null;
 	currentEnemies: Array<BaseEnemy> = [];
 	currentRockets: Array<Rocket> = [];
@@ -52,6 +54,9 @@ export default class GameView extends View {
 		
 		this.rocketImage = new Image();
 		this.rocketImage.src = ROCKET_IMAGE_SRC;
+
+		this.targetImage = new Image();
+		this.targetImage.src = TARGET_IMAGE_SRC;
 
 
 		// BONUS
@@ -184,6 +189,24 @@ export default class GameView extends View {
 			rocket.height       // dh
 		);
 		this.gameContext.restore();
+
+		if (rocket.targetPosition) {
+			this.gameContext.save();
+			this.gameContext.translate(rocket.targetPosition[0], rocket.targetPosition[1]);
+			
+			const pulse = 1.3 + Math.sin(Date.now() / 400) * 0.90; // oscille entre 0.8 et 1.2
+			const size = rocket.width * pulse;
+			
+			this.gameContext.drawImage(
+				this.targetImage,
+				-size / 2,
+				-size / 2,
+				size,
+				size
+			);
+			this.gameContext.restore();
+		}
+
 	}
 
 	renderBonus(bonus: Bonus){
