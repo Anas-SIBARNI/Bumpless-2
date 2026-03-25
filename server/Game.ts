@@ -31,7 +31,7 @@ export default class Game {
 	ennemies: BaseEnemy[];
 	bonuses: Array<Bonus>;
 	currentRockets: Array<Rocket>;
-
+	currentMoveInfo: MoveInfo;
 	lastTime: number;
 	lastSpawnTime: number;
 	enemyIdCounter: number;
@@ -58,7 +58,7 @@ export default class Game {
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;
 		this.enemyIdCounter = 0;
-		this.enemies = [];
+		this.ennemies = [];
 
 		this.bonuses = [];
 		this.currentRockets = [];
@@ -161,10 +161,10 @@ export default class Game {
 
 		if (this.ennemies.length > 0) {
 			Rocket.ROCKETS.forEach((rocket, i) => {
-				const targetIndex = Math.min(i, this.enemies.length - 1);
-				const vec = Rocket.computeVec(this.enemies[targetIndex].position, rocket.position);
+				const targetIndex = Math.min(i, this.ennemies.length - 1);
+				const vec = Rocket.computeVec(this.ennemies[targetIndex].position, rocket.position);
 				rocket.getVectorDynamic(vec, ROCKET_GUIDE_FACTOR);
-				rocket.targetPosition = this.enemies[targetIndex].position;
+				rocket.targetPosition = this.ennemies[targetIndex].position;
 			});
 		}
 

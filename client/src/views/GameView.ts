@@ -9,7 +9,7 @@ import type { BonusType } from '../../../common/types.ts';
 import type Bonus from '../../../common/Bonus.ts';
 import Router from '../Router.ts';
 
-const DEFAULT_USERNAME = "Joueur1";
+
 const DEFAULT_IMAGE_SRC = '/img/tank-droite.png';
 const ENEMY_IMAGE_SRC = '/img/tank.png';
 const ROCKET_IMAGE_SRC = 'assets/image/items/missile.png';
