@@ -55,7 +55,7 @@ export default class Room {
 
     private tick(): void {
         this.game.update();
-        // 1. On convertit la Map des tanks en un objet classique
+        // 1. On convertit la Map des tanks en un objet classique elle est vidé sinon
         const tanksObj = Object.fromEntries(this.game.tanks);
 
         // 2. On crée un objet "propre" contenant toutes les données nécessaires

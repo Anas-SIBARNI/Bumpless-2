@@ -23,7 +23,7 @@ io.on('connection', socket => {
     console.log(`Nouvelle connexion du client ${socket.id}`);
 
     socket.on('joinRoom', (roomName: string, username: string) => {
-        // VÉRIFICATION : S'assurer que les données reçues ne sont pas vides
+        //  S'assurer que les données reçues ne sont pas vides
         if (!roomName || !username) {
             console.log(`Erreur : Tentative de connexion avec des données invalides par ${socket.id}`);
             return;
@@ -51,7 +51,7 @@ io.on('connection', socket => {
         }
 
         const room = activeRooms.get(roomName);
-        // VÉRIFICATION : S'assurer que la récupération de la salle a bien fonctionné
+        // on s'assure que la récupération de la salle a bien fonctionné
         if (room) {
             room.addPlayer(socket.id);
         }
