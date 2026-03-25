@@ -7,6 +7,7 @@ export abstract class BaseEnemy {
     public type: string = "base";
 
     public position: [number, number];
+    public vector: [number, number];
 
     public width: number = 30;
     public height: number = 30;
@@ -23,6 +24,7 @@ export abstract class BaseEnemy {
     constructor(id: string, x: number, y: number) {
         this.id = id;
         this.position = [x, y];
+        this.vector = [0, 0];
     }
 
     public abstract update(deltaTime: number, target: Tank): void;
@@ -53,7 +55,6 @@ export abstract class BaseEnemy {
         };
     }
 
-    
 
     
 }

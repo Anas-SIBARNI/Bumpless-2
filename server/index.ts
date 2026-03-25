@@ -16,8 +16,8 @@ httpServer.listen(port, () => {
     console.log(`Server running at http://localhost:${port}/`);
 });
 
-const io = new IOServer(httpServer, { cors: { origin: true } });
-const game = new Game();
+const io: IOServer = new IOServer(httpServer, { cors: { origin: true } });
+const game: Game = new Game();
 let gameStarted: boolean = false;
 
 io.on('connection', socket => {

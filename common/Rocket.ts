@@ -1,13 +1,14 @@
 import type Tank from "./Tank.ts";
 import type { Hitbox } from "./types.ts";
 
+const SPEED = 5;
+const DELAY = 100; // in ms
+const DURATION = 5000; // in ms
+const MAX_NUMBER_ROCKETS = 50;
+
 export default class Rocket {
 
     static ROCKETS: Rocket[] = new Array<Rocket>();
-    static SPEED = 5;
-    static DELAY = 100; // in ms
-    static LIFETIME = 5000; // in ms
-    static MAX_NUMBER_ROCKETS = 50;
 
     sender: Tank;
     position: [number, number];
@@ -27,7 +28,7 @@ export default class Rocket {
         ];
         this.vector = this.getVector(this.sender.angle);
 
-        if (Rocket.ROCKETS.filter(r => r.sender === this.sender && Date.now() - r.spawnTime < Rocket.DELAY).length === 0) {
+        if (Rocket.ROCKETS.filter(r => r.sender === this.sender && Date.now() - r.spawnTime < DELAY).length === 0) {
             Rocket.ROCKETS.push(this);
         }
 
@@ -35,9 +36,9 @@ export default class Rocket {
     }
 
     move(): void {
-        Rocket.limitLifeTime();
-        this.position[0] += this.vector[0] * Rocket.SPEED;
-        this.position[1] += this.vector[1] * Rocket.SPEED;
+        Rocket.limitDuration();
+        this.position[0] += this.vector[0] * SPEED;
+        this.position[1] += this.vector[1] * SPEED;
     }
 
     getVector(angle: number): [number, number] {
@@ -49,14 +50,14 @@ export default class Rocket {
     }
 
     static limitRockets(): void {
-        if (Rocket.ROCKETS.length > Rocket.MAX_NUMBER_ROCKETS) {
+        if (Rocket.ROCKETS.length > MAX_NUMBER_ROCKETS) {
             Rocket.ROCKETS.shift();
             console.log("deleted");
         }
     }
 
-    static limitLifeTime(): void {
-        Rocket.ROCKETS = Rocket.ROCKETS.filter(rocket => Date.now() - rocket.spawnTime < Rocket.LIFETIME);
+    static limitDuration(): void {
+        Rocket.ROCKETS = Rocket.ROCKETS.filter(rocket => Date.now() - rocket.spawnTime < DURATION);
     }
 
     public getHitbox(): Hitbox {

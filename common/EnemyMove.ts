@@ -1,7 +1,7 @@
 import { BaseEnemy } from "./BaseEnemy.ts";
 import type Tank from "./Tank.ts";
 
-const DEFAULT_SPEED = 180;
+const DEFAULT_SPEED = 50;
 
 export class EnemyMove extends BaseEnemy {
 
@@ -31,8 +31,6 @@ export class EnemyMove extends BaseEnemy {
         this.vector = [dx / length, dy / length];
     }
 
-    getAngle(): number {
-        return Math.atan2(this.vector[1], this.vector[0]);
-    }
+    
 
 }
