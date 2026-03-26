@@ -30,6 +30,8 @@ export default class Game {
 	lastSpawnTime: number;
 	enemyIdCounter: number;
 
+	started : boolean;
+
 	constructor() {
 		this.tank = null;
 		this.startTime = performance.now();
@@ -51,6 +53,8 @@ export default class Game {
 
 		this.bonuses = [];
 		this.rockets = [];
+
+		this.started = false;
 
 	}
 
@@ -90,6 +94,14 @@ export default class Game {
 
 		// COLLISIONS
 		this.checkCollisions();
+
+		// Fin de partie
+		if(this.tank){
+			if(this.tank.durability <= 0){
+				this.started = false;
+            	this.end();
+			}
+		}
 
 	}
 
@@ -218,6 +230,13 @@ export default class Game {
 				}
 			}
 		}
+	}
+
+	end() {
+		this.tank = null;
+		this.enemies = [];
+		this.bonuses = [];
+		this.rockets = [];
 	}
 
 }

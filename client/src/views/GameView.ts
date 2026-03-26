@@ -66,9 +66,8 @@ export default class GameView extends View {
 
 		// events server
 		socket.on("gameUpdate", game => {
-			if(game.tank.durability <= 0){
+			if(!game.started){
 				Router.navigate("/rejouer");
-				// ajouter un game.end() ?
 			}else{
 				this.currentTank 	= game.tank as Tank;
 				this.currentEnemies = game.enemies as BaseEnemy[];
