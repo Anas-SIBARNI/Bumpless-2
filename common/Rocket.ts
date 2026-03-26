@@ -1,3 +1,4 @@
+import type { EnemyShoots } from "./EnemyShoots.ts";
 import type Tank from "./Tank.ts";
 import type { Hitbox } from "./types.ts";
 
@@ -8,14 +9,14 @@ export const MAX_NUMBER_ROCKETS = 50;
 
 export default class Rocket {
 
-    sender: Tank;
+    sender: Tank | EnemyShoots;
     position: [number, number];
     vector: [number, number];
     width: number;
     height: number;
     spawnTime: number;
 
-    constructor(sender: Tank) {
+    constructor(sender: Tank | EnemyShoots) {
         this.spawnTime = Date.now();
         this.sender = sender;
         this.width = 30;
@@ -43,9 +44,9 @@ export default class Rocket {
 
     public getHitbox(): Hitbox {
         return {
-            minX: this.position[0] - this.width,
+            minX: this.position[0],
             maxX: this.position[0] + this.width,
-            minY: this.position[1] - this.height,
+            minY: this.position[1],
             maxY: this.position[1] + this.height
         };
     }

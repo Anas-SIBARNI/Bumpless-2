@@ -7,12 +7,14 @@ export class EnemyMove extends BaseEnemy {
 
     public vector: [number, number];
     public speed: number;
+    public angle: number;
 
     constructor(id : string, x : number, y : number){
         super(id, x, y);
 
         this.vector = [0, 0];
         this.speed = DEFAULT_SPEED;
+        this.angle = Math.atan2(this.vector[1], this.vector[0]);
 
     }
 
@@ -29,6 +31,7 @@ export class EnemyMove extends BaseEnemy {
         const dy = target.position[1] - this.position[1];
         const length = Math.sqrt(dx * dx + dy * dy);
         this.vector = [dx / length, dy / length];
+        this.angle = Math.atan2(this.vector[1], this.vector[0]);
     }
 
     
