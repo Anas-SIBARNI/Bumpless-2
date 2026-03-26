@@ -147,8 +147,10 @@ export default class Game {
 				}
 			} else { //sender tank ennemie
 				if(this.tank)
-					if(isColliding(this.tank.getHitbox(), rocket.getHitbox()))
+					if(isColliding(this.tank.getHitbox(), rocket.getHitbox())){
 						this.tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
+						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
+					}
 			}
 		}
 	}
@@ -213,7 +215,6 @@ export default class Game {
 				if(now - enemy.lastShootTime >= DELAI_TIR_ENNEMIE){
 					this.rockets.push(new Rocket(enemy));
 					enemy.lastShootTime = now;
-
 				}
 			}
 		}
