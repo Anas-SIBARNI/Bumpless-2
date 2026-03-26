@@ -193,7 +193,7 @@ export default class Game {
 
 	manageRockets() {
 		// supprimer les rockets qui ont dépassé leur temps
-		this.rockets.filter(rocket => Date.now() - rocket.spawnTime < DURATION_ROCKET);
+		this.rockets = this.rockets.filter(rocket => Date.now() - rocket.spawnTime < DURATION_ROCKET);
 
 		// ne pas dépasser MAX_NUMBER_ROCKETS rockets dans le jeu en simultané
 		if (this.rockets.length > MAX_NUMBER_ROCKETS) this.rockets.shift();
@@ -218,9 +218,6 @@ export default class Game {
 				}
 			}
 		}
-		
-
-
 	}
 
 }
