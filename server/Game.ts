@@ -7,8 +7,8 @@ import { isColliding } from "../common/collision.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
 import DurabilityBonus from "./bonus/DurabilityBonus.ts";
-import { EnemyMove } from "../common/EnemyMove.ts";
-import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "../common/EnemyShoots.ts";
+import { EnemyMove } from "./emenies/EnemyMove.ts";
+import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./emenies/EnemyShoots.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané

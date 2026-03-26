@@ -1,4 +1,4 @@
-import type { EnemyShoots } from "./EnemyShoots.ts";
+import type { EnemyShoots } from "../server/emenies/EnemyShoots.ts";
 import type Tank from "./Tank.ts";
 import type { Hitbox } from "./types.ts";
 

@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {describe , it} from "node:test";
-import { EnemyMove } from "../EnemyMove.ts";
+import { EnemyMove } from "../emenies/EnemyMove.ts";
 
 describe("BaseEnemy", () => {
     describe("Initialisation", () => {

@@ -1,5 +1,5 @@
-import { BaseEnemy } from "./BaseEnemy.ts";
-import type Tank from "./Tank.ts";
+import { BaseEnemy } from "../../common/BaseEnemy.ts";
+import type Tank from "../../common/Tank.ts";
 
 const DEFAULT_SPEED = 50;
 
