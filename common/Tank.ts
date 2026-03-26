@@ -1,4 +1,4 @@
-import type { MoveInfo } from "./types.ts";
+import type { Hitbox, MoveInfo } from "./types.ts";
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from "./variables.ts";
 
 const MAX_DURABILITY = 20;
@@ -37,47 +37,47 @@ export default class Tank {
         this.height = 50;
 
         this.lastMoveInfo = {
-			rotateRight: false,
-			rotateLeft: false,
-			moveForward: false,
-			moveBack: false,
+            rotateRight: false,
+            rotateLeft: false,
+            moveForward: false,
+            moveBack: false,
 
             shoot: false,
 
-			mouseX: 0,
-			mouseY: 0
-		};
+            mouseX: 0,
+            mouseY: 0
+        };
     }
 
 
 
     accelerate() {
-        if(this.speed + ACCELERATION <= MAX_SPEED){
+        if (this.speed + ACCELERATION <= MAX_SPEED) {
             this.speed += ACCELERATION
         }
     }
 
     decelerate() {
-        if(this.speed - DECELERATION >= 0){
+        if (this.speed - DECELERATION >= 0) {
             this.speed -= DECELERATION
         }
     }
 
     moveTankKeyboard(moveInfo: MoveInfo) {
-        
-        if(moveInfo.rotateLeft) this.angle -= ROTATION_SPEED;
-        if(moveInfo.rotateRight) this.angle += ROTATION_SPEED;
 
-        if(moveInfo.moveBack || moveInfo.moveForward){
+        if (moveInfo.rotateLeft) this.angle -= ROTATION_SPEED;
+        if (moveInfo.rotateRight) this.angle += ROTATION_SPEED;
+
+        if (moveInfo.moveBack || moveInfo.moveForward) {
             // si le tank est en train de bouger accélération
             this.accelerate();
 
-            if(moveInfo.moveForward){
+            if (moveInfo.moveForward) {
                 this.position[0] += Math.cos(this.angle) * this.speed;
                 this.position[1] += Math.sin(this.angle) * this.speed;
             }
 
-            if(moveInfo.moveBack){
+            if (moveInfo.moveBack) {
                 this.position[0] -= Math.cos(this.angle) * this.speed;
                 this.position[1] -= Math.sin(this.angle) * this.speed;
             }
@@ -89,12 +89,12 @@ export default class Tank {
             // sinon décélération
             this.decelerate();
 
-            if(this.lastMoveInfo.moveForward){
+            if (this.lastMoveInfo.moveForward) {
                 this.position[0] += Math.cos(this.angle) * this.speed;
                 this.position[1] += Math.sin(this.angle) * this.speed;
             }
 
-            if(this.lastMoveInfo.moveBack){
+            if (this.lastMoveInfo.moveBack) {
                 this.position[0] -= Math.cos(this.angle) * this.speed;
                 this.position[1] -= Math.sin(this.angle) * this.speed;
             }
@@ -106,7 +106,7 @@ export default class Tank {
         this.position[1] = Math.max(0, Math.min(CANVAS_HEIGHT - this.height, this.position[1]));
     }
 
-    moveTankMouse(moveInfo : MoveInfo){
+    moveTankMouse(moveInfo: MoveInfo) {
         // si on est ici forcément mouseX et mouseY sont définis
 
         // calcul du déplacement vers la souris
@@ -129,7 +129,16 @@ export default class Tank {
 
     }
 
-    takeDamage(damage:number){
+    takeDamage(damage: number) {
         this.durability -= damage;
+    }
+
+    public getHitbox(): Hitbox {
+        return {
+            minX: this.position[0],
+            maxX: this.position[0] + this.width,
+            minY: this.position[1],
+            maxY: this.position[1] + this.height
+        };
     }
 }

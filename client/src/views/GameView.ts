@@ -32,11 +32,12 @@ export default class GameView extends View {
 	currentTanks: Record<string, Tank> = {};
 
 	targetImage: HTMLImageElement;
-	currentTank: Tank | null = null;
 	currentEnemies: Array<BaseEnemy> = [];
 	currentRockets: Array<Rocket> = [];
 	bonusImages: Record<BonusType, HTMLImageElement>;
 	bonuses: Bonus[];
+
+
 	startTime:number;
 
 	constructor(element: HTMLElement) {
@@ -76,6 +77,8 @@ export default class GameView extends View {
 		
 		this.time = 0;
 		this.nbVaincus = 0;
+
+		
 		// events server
 
 		// MODIFICATION : Écoute de "gameUpdate" avec la nouvelle structure
@@ -85,7 +88,7 @@ export default class GameView extends View {
 			} else {
 				this.currentTanks = game.tanks;
 
-				this.currentEnemies = game.ennemies;
+				this.currentEnemies = game.enemies;
 
 				this.currentRockets = game.currentRockets as Array<Rocket>;
 				this.bonuses = game.bonuses as Bonus[];

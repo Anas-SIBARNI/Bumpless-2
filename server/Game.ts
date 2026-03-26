@@ -1,12 +1,14 @@
 import { BaseEnemy } from "../common/BaseEnemy.ts";
 import type Bonus from "../common/Bonus.ts";
-import Rocket from "../common/Rocket.ts";
+import Rocket, { DELAY_ROCKET, DURATION_ROCKET, MAX_NUMBER_ROCKETS } from "../common/Rocket.ts";
 import Tank from "../common/Tank.ts";
 import type { MoveInfo, Hitbox } from "../common/types.ts";
 import { isColliding } from "../common/collision.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
 import DurabilityBonus from "./bonus/DurabilityBonus.ts";
+import { EnemyMove } from "./emenies/EnemyMove.ts";
+import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./emenies/EnemyShoots.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -27,44 +29,38 @@ export default class Game {
 	isGameOver: boolean = false;
 
 	startTime: number;
-	// MODIFICATION : Renommé 'enemies' en 'ennemies' pour matcher l'appel de Room.ts
-	ennemies: BaseEnemy[];
+	// MODIFICATION : Renommé 'enemies' en 'enemies' pour matcher l'appel de Room.ts
+	enemies: BaseEnemy[];
 	bonuses: Array<Bonus>;
-	currentRockets: Array<Rocket>;
-	currentMoveInfo: MoveInfo;
+
 	lastTime: number;
 	lastSpawnTime: number;
 	enemyIdCounter: number;
 	gameTime:number;
 	score: number;
 	nbVaincus:number;
+	rockets: Array<Rocket>;
+
+
+
 	constructor() {
 		// MODIFICATION : Initialisation des Maps multi-joueurs
 		this.tanks = new Map();
 		this.playerMoveInfos = new Map();
 
 		this.startTime = performance.now();
-		this.currentMoveInfo = {
-			rotateRight: false,
-			rotateLeft: false,
-			moveForward: false,
-			moveBack: false,
-
-			shoot: false,
-
-			mouseX: undefined,
-			mouseY: undefined
-		};
+		
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;
 		this.enemyIdCounter = 0;
-		this.ennemies = [];
+		this.enemies = [];
 
 		this.bonuses = [];
-		this.currentRockets = [];
+		this.rockets = [];
 		this.gameTime = 0;
 		this.score = 0;
-		this.nbVaincus=0;
+		this.nbVaincus = 0;
+
 	}
 
 	// AJOUT : Remplace l'ancien newPlayer(). Gère l'ajout via l'ID de Socket.
@@ -75,6 +71,9 @@ export default class Game {
 			rotateRight: false, rotateLeft: false, moveForward: false,
 			moveBack: false, shoot: false, mouseX: undefined, mouseY: undefined
 		});
+		this.rockets = [];
+
+
 	}
 
 	// AJOUT : Gère la déconnexion d'un joueur
@@ -96,35 +95,41 @@ export default class Game {
 	}
 
 	update() {
-		// AJOUT : Bloque l'update si le jeu est fini
+		// FIN JEU
 		if (this.isGameOver) return;
 
+		// TIMER
 		const currentTime = performance.now();
 		const deltaTime = (currentTime - this.lastTime) / 1000;
 		this.lastTime = currentTime;
 
-		//  On boucle sur tous les tanks pour les faire bouger
+		// boucler sur tous les tanks pour les faire bouger
 		for (const [id, tank] of this.tanks.entries()) {
 			const moveInfo = this.playerMoveInfos.get(id);
 			if (moveInfo) {
 				this.moveTank(tank, moveInfo);
 			}
 		}
+
+		// GESTION DES TANKS ENNEMIES
 		if (currentTime - this.lastSpawnTime > SPAWN_RATE) {
-			this.spawnEnemy();
+			this.manageNewEnemy();
 			this.lastSpawnTime = currentTime;
 		}
+
 		this.gameTime = Math.round((currentTime - this.startTime)/1000);
+
 		// 1. On transforme les valeurs de la Map en tableau UNE SEULE FOIS avant la boucle
 		const availableTanks = Array.from(this.tanks.values());
 
-		for (const enemy of this.ennemies) {
-			enemy.update(deltaTime);
-
-            // On s'assure qu'il y a au moins un joueur
+		for (const enemy of this.enemies) {
+			
+			// On s'assure qu'il y a au moins un joueur
 			if (availableTanks.length > 0) {
 				// 1. On prend le premier tank par défaut
 				let closestTank = availableTanks[0];
+
+				enemy.update(deltaTime, closestTank);
 
 				// On calcule sa distance
 				let dx = closestTank.position[0] - enemy.position[0];
@@ -149,46 +154,31 @@ export default class Game {
 				enemy.setTarget(closestTank);
 			}
 		}
+
+		// COLLISIONS
 		this.checkCollisions();
 
-		// MODIFICATION : Renommé enemies en ennemies
-		this.ennemies = this.ennemies.filter(enemy => {
+		this.enemies = this.enemies.filter(enemy => {
 			const isOutOfBounds = enemy.position[0] < -100;
 			return !enemy.isBroken && !isOutOfBounds;
 		});
 
-		this.newBonus();
+		// BONUS
+		this.manageNewBonus();
 
-		if (this.ennemies.length > 0) {
-			Rocket.ROCKETS.forEach((rocket, i) => {
-				const targetIndex = Math.min(i, this.ennemies.length - 1);
-				const vec = Rocket.computeVec(this.ennemies[targetIndex].position, rocket.position);
-				rocket.getVectorDynamic(vec, ROCKET_GUIDE_FACTOR);
-				rocket.targetPosition = this.ennemies[targetIndex].position;
-			});
-		}
+		// ROCKETS
+		this.manageRockets();
 
-		Rocket.ROCKETS.forEach(rocket => rocket.move());
-		this.currentRockets = Rocket.ROCKETS;
 		this.score = this.gameTime * this.nbVaincus;
 	}
 
-	// MODIFICATION : Reçoit explicitement le "tank" à faire bouger en paramètre
 	moveTank(tank: Tank, direction: MoveInfo) {
 		if (direction.mouseX == null) { tank.moveTankKeyboard(direction); }
 		else { tank.moveTankMouse(direction); }
 		if (direction.shoot) { new Rocket(tank); }
 	}
 
-	spawnEnemy() {
-		this.enemyIdCounter++;
-		const id = `enemy_${this.enemyIdCounter}`;
-		const randomY = Math.random() * CANVAS_HEIGHT;
-		const startX = CANVAS_WIDTH - 50;
-		const enemy = new BaseEnemy(id, startX, randomY);
-		enemy.vector[0] = -100;
-		this.ennemies.push(enemy); // MODIFICATION : renommé
-	}
+
 
 	checkCollisions() {
 		for (const [id, tank] of this.tanks.entries()) {
@@ -198,7 +188,6 @@ export default class Game {
 				minY: tank.position[1],
 				maxY: tank.position[1] + tank.height
 			};
-
 
 			this.checkCollisionsEnemies(id, tankHitbox);
 
@@ -210,6 +199,7 @@ export default class Game {
 
 		this.checkCollisionsRocket();
     }
+	
 	checkCollisionsEnemies(tankId: string, tankHitbox: Hitbox): void {
 		// 1. On récupère le tank à jour depuis la Map
 		const tank = this.tanks.get(tankId);
@@ -217,7 +207,7 @@ export default class Game {
 		// S'il n'existe pas (ou plus), on arrête tout de suite
 		if (!tank) return;
 
-		for (const enemy of this.ennemies.filter(e => !e.isBroken)) {
+		for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 			if (isColliding(tankHitbox, enemy.getHitbox())) {
 				enemy.break();
 				tank.takeDamage(enemy.contactDamage);
@@ -234,29 +224,40 @@ export default class Game {
 	}
 
 
-	// MODIFICATION : Reçoit le tank concerné en paramètre
 	checkCollisionsBonus(tank: Tank, tankHitbox: Hitbox) {
 		for (const bonus of this.bonuses) {
 			if (isColliding(tankHitbox, bonus.getHitbox())) {
-				bonus.applyEffect(tank); // Applique le bonus au bon joueur !
+				bonus.applyEffect(tank); 
 				this.bonuses = this.bonuses.filter(b => b !== bonus);
 			}
 		}
 	}
 
 	checkCollisionsRocket(): void {
-		for (const rocket of Rocket.ROCKETS) {
-			for (const enemy of this.ennemies.filter(e => !e.isBroken)) {
-				if (isColliding(rocket.getHitbox(), enemy.getHitbox())) {
-					enemy.break();
-					this.nbVaincus++;
-					Rocket.ROCKETS = Rocket.ROCKETS.filter(r => r !== rocket);
+		for (const rocket of this.rockets) {
+			if(rocket.sender instanceof Tank){
+				for (const enemy of this.enemies.filter(e => !e.isBroken)) {
+					if (isColliding(rocket.getHitbox(), enemy.getHitbox())) {
+						enemy.break();
+						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
+					}
 				}
+			} else { //sender tank ennemie
+				for (const [id, tank] of this.tanks.entries()) {
+					if(isColliding(tank.getHitbox(), rocket.getHitbox())){
+						tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
+						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
+					}
+				}
+			
 			}
 		}
 	}
 
-	newBonus(): boolean {
+
+	manageNewBonus(): boolean {
+		// return true si nouveau bonus 
+
 		if (this.bonuses.length < NB_MAX_BONUSES) {
 			if (Math.random() < TAUX_BONUS) {
 				const x = Math.random() * (CANVAS_WIDTH - BONUS_SIZE);
@@ -270,6 +271,71 @@ export default class Game {
 			}
 		}
 		return false;
+	}
+
+	manageNewEnemy() {
+		this.enemyIdCounter++;
+		const id = `enemy_${this.enemyIdCounter}`;
+		const randomY = Math.random() * CANVAS_HEIGHT;
+		const startX = CANVAS_WIDTH - 50;
+
+		// choisir un type de tank ennemie (50%/50% enemy qui bouge/tir)
+		const enemy : BaseEnemy = Math.random() >= 0.5 ? new EnemyMove(id, startX, randomY) : new EnemyShoots(id, startX, randomY);
+		enemy.vector[0] = -100;
+		this.enemies.push(enemy);
+	}
+
+	manageRockets() {
+		// supprimer les rockets qui ont dépassé leur temps
+		this.rockets = this.rockets.filter(rocket => Date.now() - rocket.spawnTime < DURATION_ROCKET);
+
+		// ne pas dépasser MAX_NUMBER_ROCKETS rockets dans le jeu en simultané
+		if (this.rockets.length > MAX_NUMBER_ROCKETS) this.rockets.shift();
+	
+		// déplacement de toutes les rockets
+		this.rockets.forEach(rocket => rocket.move());
+
+		// gérer tir joueurs
+		for (const [id, moveInfo] of this.playerMoveInfos.entries()) {
+			const tank = this.tanks.get(id);
+			if(!tank) {
+				console.log("tank non trouvé par rapport à moveInfo id");
+				continue;
+			}
+			if (moveInfo.shoot){
+				if (this.rockets.filter(rocket => rocket.sender === tank && Date.now() - rocket.spawnTime < DELAY_ROCKET).length === 0) { // ne pas tirer trop vite respecter DELAY_ROCKET
+					this.rockets.push(new Rocket(tank));
+				}
+			};
+		}
+
+		// gérer tir tank enemies
+		for(const enemy of this.enemies) {
+			if(enemy instanceof EnemyShoots){
+				const now = performance.now();
+				if(now - enemy.lastShootTime >= DELAI_TIR_ENNEMIE){
+					this.rockets.push(new Rocket(enemy));
+					enemy.lastShootTime = now;
+				}
+			}
+		}
+
+		if (this.enemies.length > 0) {
+			this.rockets.forEach((rocket, i) => {
+				if(rocket.sender instanceof Tank) {
+					const targetIndex = Math.min(i, this.enemies.length - 1);
+					const vec = Rocket.computeVec(this.enemies[targetIndex].position, rocket.position);
+					rocket.getVectorDynamic(vec, ROCKET_GUIDE_FACTOR);
+					rocket.targetPosition = this.enemies[targetIndex].position;
+				}
+			});
+		}
+	}
+
+	end() {
+		this.enemies = [];
+		this.bonuses = [];
+		this.rockets = [];
 	}
 
 }

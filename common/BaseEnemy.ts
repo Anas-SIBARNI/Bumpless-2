@@ -1,6 +1,8 @@
 import type Tank from "./Tank.ts";
 import type {Hitbox} from "./types.ts";
-export class BaseEnemy {
+
+
+export abstract class BaseEnemy {
     public id: string;
     public type: string = "base";
 
@@ -17,7 +19,7 @@ export class BaseEnemy {
 
     public isBroken: boolean = false;
 
-    public SPEED: number = 180;
+    
 
     constructor(id: string, x: number, y: number) {
         this.id = id;
@@ -25,12 +27,10 @@ export class BaseEnemy {
         this.vector = [0, 0];
     }
 
-    public update(deltaTime: number): void {
-        if (this.isBroken) return;
+    public abstract update(deltaTime: number, target: Tank): void;
+    public abstract setTarget(target: Tank): void;
 
-        this.position[0] += this.vector[0] * deltaTime * this.SPEED;
-        this.position[1] += this.vector[1] * deltaTime * this.SPEED;
-    }
+    
 
     public takeDamage(amount: number): void {
         if (this.isBroken) return;
@@ -49,21 +49,13 @@ export class BaseEnemy {
 
     public getHitbox(): Hitbox {
         return {
-            minX: this.position[0] - this.width,
+            minX: this.position[0],
             maxX: this.position[0] + this.width,
-            minY: this.position[1] - this.height,
+            minY: this.position[1],
             maxY: this.position[1] + this.height
         };
     }
 
-    setTarget(target: Tank): void {
-        const dx = target.position[0] - this.position[0];
-        const dy = target.position[1] - this.position[1];
-        const length = Math.sqrt(dx * dx + dy * dy);
-        this.vector = [dx / length, dy / length];
-    }
 
-    getAngle(): number {
-        return Math.atan2(this.vector[0], this.vector[1]);
-    }
+    
 }

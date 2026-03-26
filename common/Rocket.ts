@@ -1,15 +1,15 @@
+import type { EnemyShoots } from "../server/emenies/EnemyShoots.ts";
 import type Tank from "./Tank.ts";
 import type { Hitbox } from "./types.ts";
 
+export const SPEED_ROCKET = 5;
+export const DELAY_ROCKET = 100; // in ms
+export const DURATION_ROCKET = 5000; // in ms
+export const MAX_NUMBER_ROCKETS = 50;
+
 export default class Rocket {
 
-    static ROCKETS: Rocket[] = new Array<Rocket>();
-    static SPEED = 15;
-    static DELAY = 140; // in ms
-    static LIFETIME = 2000; // in ms
-    static MAX_NUMBER_ROCKETS = 20;
-
-    sender: Tank;
+    sender: Tank | EnemyShoots;
     position: [number, number];
     vector: [number, number];
     width: number;
@@ -18,7 +18,7 @@ export default class Rocket {
 
     targetPosition: [number, number] | null = null;
 
-    constructor(sender: Tank) {
+    constructor(sender: Tank | EnemyShoots) {
         this.spawnTime = Date.now();
         this.sender = sender;
         this.width = 25;
@@ -27,22 +27,15 @@ export default class Rocket {
             this.sender.position[0] + this.sender.width / 2,
             this.sender.position[1] + this.sender.height / 2
         ];
-        this.vector = Rocket.getVector(this.sender.angle + (Math.random() * 1) - 0.05);
-
-        if (Rocket.ROCKETS.filter(r => r.sender === this.sender && Date.now() - r.spawnTime < Rocket.DELAY).length === 0) {
-            Rocket.ROCKETS.push(this);
-        }
-
-        Rocket.limitRockets();
+        this.vector = this.getVector(this.sender.angle);
     }
 
     move(): void {
-        Rocket.limitLifeTime();
-        this.position[0] += this.vector[0] * Rocket.SPEED;
-        this.position[1] += this.vector[1] * Rocket.SPEED;
+        this.position[0] += this.vector[0] * SPEED_ROCKET;
+        this.position[1] += this.vector[1] * SPEED_ROCKET;
     }
 
-    static getVector(angle: number): [number, number] {
+    getVector(angle: number): [number, number] {
         return [Math.cos(angle), Math.sin(angle)];
     }
 
@@ -56,7 +49,7 @@ export default class Rocket {
     }
 
     setAngle(angle: number): void {
-        this.vector = Rocket.getVector(angle);
+        this.vector = this.getVector(angle);
     }
 
     static computeVec(a: [number, number], b: [number, number]): [number, number] {
@@ -66,22 +59,11 @@ export default class Rocket {
         return [dx / length, dy / length];
     }
 
-    static limitRockets(): void {
-        if (Rocket.ROCKETS.length > Rocket.MAX_NUMBER_ROCKETS) {
-            Rocket.ROCKETS.shift();
-            console.log("deleted");
-        }
-    }
-
-    static limitLifeTime(): void {
-        Rocket.ROCKETS = Rocket.ROCKETS.filter(rocket => Date.now() - rocket.spawnTime < Rocket.LIFETIME);
-    }
-
     public getHitbox(): Hitbox {
         return {
-            minX: this.position[0] - this.width,
+            minX: this.position[0],
             maxX: this.position[0] + this.width,
-            minY: this.position[1] - this.height,
+            minY: this.position[1],
             maxY: this.position[1] + this.height
         };
     }

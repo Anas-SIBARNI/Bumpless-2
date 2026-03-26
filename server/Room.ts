@@ -61,8 +61,8 @@ export default class Room {
         // 2. On crée un objet "propre" contenant toutes les données nécessaires
         const gamePayload = {
             tanks: tanksObj,
-            ennemies: this.game.ennemies,
-            currentRockets: this.game.currentRockets,
+            enemies: this.game.enemies,
+            currentRockets: this.game.rockets,
             bonuses: this.game.bonuses,
             gameTime: this.game.gameTime,
             nbVaincus: this.game.nbVaincus,
