@@ -207,13 +207,17 @@ export default class Game {
 		};
 
 		// gérer tir tank ennemies
-		if(this.lastTime % DELAI_TIR_ENNEMIE){
-			for(const enemy of this.enemies) {
-				if(enemy instanceof EnemyShoots){
-					this.rockets.push(new Rocket(enemy))
+		for(const enemy of this.enemies) {
+			if(enemy instanceof EnemyShoots){
+				const now = performance.now();
+				if(now - enemy.lastShootTime >= DELAI_TIR_ENNEMIE){
+					this.rockets.push(new Rocket(enemy));
+					enemy.lastShootTime = now;
+
 				}
 			}
 		}
+		
 
 
 	}
