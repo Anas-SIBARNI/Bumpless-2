@@ -1,8 +1,8 @@
 import type Tank from "./Tank.ts";
-import type { BonusType, Hitbox } from "./types.ts";
-import { BONUS_SIZE } from "./variables.ts";
+import type { BonusType } from "./types.ts";
 import { VisualEntity } from "./VisualEntity.ts";
 
+export const DEFAULT_BONUS_SIZE = 50;
 
 export default abstract class Bonus extends VisualEntity{
 
@@ -12,8 +12,8 @@ export default abstract class Bonus extends VisualEntity{
         super(initial_x, initial_y);
 
         // redéfinir taille bonus
-        this.width = BONUS_SIZE;
-        this.height = BONUS_SIZE;
+        this.width = DEFAULT_BONUS_SIZE;
+        this.height = DEFAULT_BONUS_SIZE;
 
         this.type = type;
 

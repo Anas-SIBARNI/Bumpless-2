@@ -1,13 +1,14 @@
-import { BaseEnemy } from "../common/BaseEnemy.ts";
+import { BaseEnemy, SPAWN_RATE } from "../common/BaseEnemy.ts";
 import type Bonus from "../common/Bonus.ts";
 import Rocket, { DELAY_ROCKET, DURATION_ROCKET, MAX_NUMBER_ROCKETS } from "../common/Rocket.ts";
 import Tank from "../common/Tank.ts";
 import type { MoveInfo, Hitbox } from "../common/types.ts";
-import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
 import DurabilityBonus from "./bonus/DurabilityBonus.ts";
 import { EnemyMove } from "./emenies/EnemyMove.ts";
 import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./emenies/EnemyShoots.ts";
+import { DEFAULT_BONUS_SIZE } from "../common/Bonus.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -259,8 +260,8 @@ export default class Game {
 
 		if (this.bonuses.length < NB_MAX_BONUSES) {
 			if (Math.random() < TAUX_BONUS) {
-				const x = Math.random() * (CANVAS_WIDTH - BONUS_SIZE);
-				const y = Math.random() * (CANVAS_HEIGHT - BONUS_SIZE);
+				const x = Math.random() * (CANVAS_WIDTH - DEFAULT_BONUS_SIZE);
+				const y = Math.random() * (CANVAS_HEIGHT - DEFAULT_BONUS_SIZE);
 
 				const RandomBonusClass = AVAILABLE_BONUS_CLASSES[Math.floor(Math.random() * AVAILABLE_BONUS_CLASSES.length)];
 				const newBonus = new RandomBonusClass(x, y);

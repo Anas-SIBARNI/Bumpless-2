@@ -1,4 +1,4 @@
-import type { Hitbox, MoveInfo } from "./types.ts";
+import type { MoveInfo } from "./types.ts";
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from "./variables.ts";
 import { VisualEntity } from "./VisualEntity.ts";
 

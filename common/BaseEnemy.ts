@@ -1,6 +1,7 @@
 import type Tank from "./Tank.ts";
 import { VisualEntity } from "./VisualEntity.ts";
 
+export const SPAWN_RATE = 200;
 
 export abstract class BaseEnemy extends VisualEntity{
     public id: string;
