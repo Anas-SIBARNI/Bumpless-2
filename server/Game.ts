@@ -1,7 +1,6 @@
 import { BaseEnemy, SPAWN_RATE } from "../common/BaseEnemy.ts";
 import type Bonus from "../common/Bonus.ts";
 import Rocket, { DELAY_ROCKET, DURATION_ROCKET, MAX_NUMBER_ROCKETS } from "../common/Rocket.ts";
-import Tank from "../common/Tank.ts";
 import type { MoveInfo, Hitbox } from "../common/types.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
@@ -9,6 +8,7 @@ import DurabilityBonus from "./bonus/DurabilityBonus.ts";
 import { EnemyMove } from "./emenies/EnemyMove.ts";
 import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./emenies/EnemyShoots.ts";
 import { DEFAULT_BONUS_SIZE } from "../common/Bonus.ts";
+import TankPlayer from "./tanks/TankPlayer.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -21,15 +21,11 @@ const AVAILABLE_BONUS_CLASSES = [
 ];
 
 export default class Game {
-	// MODIFICATION : Remplacement du tank unique par une Map de tanks
-	tanks: Map<string, Tank>;
-	// AJOUT : Map pour stocker les inputs de chaque joueur séparément
+	tanks: Map<string, TankPlayer>;
 	playerMoveInfos: Map<string, MoveInfo>;
-	// AJOUT : Variable pour dire à la Room si la partie est finie
 	isGameOver: boolean = false;
 
 	startTime: number;
-	// MODIFICATION : Renommé 'enemies' en 'enemies' pour matcher l'appel de Room.ts
 	enemies: BaseEnemy[];
 	bonuses: Array<Bonus>;
 
@@ -44,7 +40,6 @@ export default class Game {
 
 
 	constructor() {
-		// MODIFICATION : Initialisation des Maps multi-joueurs
 		this.tanks = new Map();
 		this.playerMoveInfos = new Map();
 
@@ -63,9 +58,8 @@ export default class Game {
 
 	}
 
-	// AJOUT : Remplace l'ancien newPlayer(). Gère l'ajout via l'ID de Socket.
 	addPlayer(id: string) {
-		this.tanks.set(id, new Tank(150, 150));
+		this.tanks.set(id, new TankPlayer(150, 150));
 		// On initialise ses touches à "false" par défaut
 		this.playerMoveInfos.set(id, {
 			rotateRight: false, rotateLeft: false, moveForward: false,
@@ -81,13 +75,12 @@ export default class Game {
 		this.tanks.delete(id);
 		this.playerMoveInfos.delete(id);
 
-		// S'il n'y a plus de tanks en vie ou connectés, la partie s'arrête
+		// S'il n'y a plus de tanks avec de la durabilité ou connectés, la partie s'arrête
 		if (this.tanks.size === 0) {
 			this.isGameOver = true;
 		}
 	}
 
-	// MODIFICATION : Prend désormais l'ID du joueur dont on met à jour les inputs
 	updateDirection(id: string, moveInfo: MoveInfo) {
 		if (this.playerMoveInfos.has(id)) {
 			this.playerMoveInfos.set(id, moveInfo);
@@ -172,7 +165,7 @@ export default class Game {
 		this.score = this.gameTime * this.nbVaincus;
 	}
 
-	moveTank(tank: Tank, direction: MoveInfo) {
+	moveTank(tank: TankPlayer, direction: MoveInfo) {
 		if (direction.mouseX == null) { tank.moveTankKeyboard(direction); }
 		else { tank.moveTankMouse(direction); }
 		if (direction.shoot) { new Rocket(tank); }
@@ -224,7 +217,7 @@ export default class Game {
 	}
 
 
-	checkCollisionsBonus(tank: Tank) {
+	checkCollisionsBonus(tank: TankPlayer) {
 		for (const bonus of this.bonuses) {
 			if (tank.isColliding(bonus.getHitbox())) {
 				bonus.applyEffect(tank); 
@@ -235,7 +228,7 @@ export default class Game {
 
 	checkCollisionsRocket(): void {
 		for (const rocket of this.rockets) {
-			if(rocket.sender instanceof Tank && !(rocket.sender instanceof EnemyShoots)){
+			if(rocket.sender instanceof TankPlayer){
 				for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 					if (rocket.isColliding(enemy.getHitbox())) {
 						enemy.break();
@@ -322,7 +315,7 @@ export default class Game {
 
 		if (this.enemies.length > 0) {
 			this.rockets.forEach((rocket, i) => {
-				if(rocket.sender instanceof Tank && !(rocket.sender instanceof EnemyShoots)) {
+				if(rocket.sender instanceof TankPlayer) {
 					const targetIndex = Math.min(i, this.enemies.length - 1);
 					const vec = Rocket.computeVec(this.enemies[targetIndex].position, rocket.position);
 					rocket.getVectorDynamic(vec, ROCKET_GUIDE_FACTOR);
