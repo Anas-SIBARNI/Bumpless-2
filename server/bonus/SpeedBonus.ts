@@ -13,6 +13,5 @@ export default class SpeedBonus extends Bonus {
 
     public applyEffect(tank: Tank): void {
         tank.speed += this.amount;
-        console.log("bonus de speed appliquée");
     }
 }

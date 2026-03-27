@@ -12,12 +12,6 @@ export default class DurabilityBonus extends Bonus {
     }
 
     public applyEffect(tank: Tank): void {
-        // console.log(`durability avant bonus : ${tank.durability}`);
-
         tank.durability += this.amount;
-        
-        // console.log("bonus de durabilité appliquée");
-        // console.log(`durability après bonus : ${tank.durability}`);
-
     }
 }

@@ -235,7 +235,7 @@ export default class Game {
 
 	checkCollisionsRocket(): void {
 		for (const rocket of this.rockets) {
-			if(rocket.sender instanceof Tank){
+			if(rocket.sender instanceof Tank && !(rocket.sender instanceof EnemyShoots)){
 				for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 					if (rocket.isColliding(enemy.getHitbox())) {
 						enemy.break();
@@ -322,7 +322,7 @@ export default class Game {
 
 		if (this.enemies.length > 0) {
 			this.rockets.forEach((rocket, i) => {
-				if(rocket.sender instanceof Tank) {
+				if(rocket.sender instanceof Tank && !(rocket.sender instanceof EnemyShoots)) {
 					const targetIndex = Math.min(i, this.enemies.length - 1);
 					const vec = Rocket.computeVec(this.enemies[targetIndex].position, rocket.position);
 					rocket.getVectorDynamic(vec, ROCKET_GUIDE_FACTOR);

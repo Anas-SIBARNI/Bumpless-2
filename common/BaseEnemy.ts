@@ -1,14 +1,11 @@
-import type Tank from "./Tank.ts";
-import { VisualEntity } from "./VisualEntity.ts";
+import Tank from "./Tank.ts";
 
 export const SPAWN_RATE = 200;
 
-export abstract class BaseEnemy extends VisualEntity{
+export abstract class BaseEnemy extends Tank{
     public id: string;
     public type: string = "base";
 
-    public durability: number = 2;
-    public maxDurability: number = 2;
     public contactDamage: number = 1;
     public scoreValue: number = 50;
 
@@ -24,18 +21,16 @@ export abstract class BaseEnemy extends VisualEntity{
 
     
 
-    public takeDamage(amount: number): void {
+    public takeDamage(damage: number): void {
         if (this.isBroken) return;
+        
+        super.takeDamage(damage);
 
-        this.durability -= amount;
-
-        if (this.durability <= 0) {
-            this.durability = 0;
-            this.break();
-        }
+        if (this.durability <= 0) this.break();
     }
 
     public break(): void {
+        this.durability = 0;
         this.isBroken = true;
     }    
 }
