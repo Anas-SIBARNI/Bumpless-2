@@ -3,7 +3,6 @@ import type Bonus from "../common/Bonus.ts";
 import Rocket, { DELAY_ROCKET, DURATION_ROCKET, MAX_NUMBER_ROCKETS } from "../common/Rocket.ts";
 import Tank from "../common/Tank.ts";
 import type { MoveInfo, Hitbox } from "../common/types.ts";
-import { isColliding } from "../common/collision.ts";
 import { BONUS_SIZE, CANVAS_HEIGHT, CANVAS_WIDTH, SPAWN_RATE } from "../common/variables.ts";
 import SpeedBonus from "./bonus/SpeedBonus.ts";
 import DurabilityBonus from "./bonus/DurabilityBonus.ts";
@@ -193,7 +192,7 @@ export default class Game {
 
 			// on ne vérifie les bonus QUE si le tank est toujours en vie
 			if (this.tanks.has(id)) {
-				this.checkCollisionsBonus(tank, tankHitbox);
+				this.checkCollisionsBonus(tank);
 			}
 		}
 
@@ -208,7 +207,7 @@ export default class Game {
 		if (!tank) return;
 
 		for (const enemy of this.enemies.filter(e => !e.isBroken)) {
-			if (isColliding(tankHitbox, enemy.getHitbox())) {
+			if (enemy.isColliding(tankHitbox)) {
 				enemy.break();
 				tank.takeDamage(enemy.contactDamage);
 
@@ -224,9 +223,9 @@ export default class Game {
 	}
 
 
-	checkCollisionsBonus(tank: Tank, tankHitbox: Hitbox) {
+	checkCollisionsBonus(tank: Tank) {
 		for (const bonus of this.bonuses) {
-			if (isColliding(tankHitbox, bonus.getHitbox())) {
+			if (tank.isColliding(bonus.getHitbox())) {
 				bonus.applyEffect(tank); 
 				this.bonuses = this.bonuses.filter(b => b !== bonus);
 			}
@@ -237,14 +236,14 @@ export default class Game {
 		for (const rocket of this.rockets) {
 			if(rocket.sender instanceof Tank){
 				for (const enemy of this.enemies.filter(e => !e.isBroken)) {
-					if (isColliding(rocket.getHitbox(), enemy.getHitbox())) {
+					if (rocket.isColliding(enemy.getHitbox())) {
 						enemy.break();
 						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
 					}
 				}
 			} else { //sender tank ennemie
 				for (const [id, tank] of this.tanks.entries()) {
-					if(isColliding(tank.getHitbox(), rocket.getHitbox())){
+					if(tank.isColliding(rocket.getHitbox())){
 						tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
 						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
 					}
@@ -280,7 +279,7 @@ export default class Game {
 		const startX = CANVAS_WIDTH - 50;
 
 		// choisir un type de tank ennemie (50%/50% enemy qui bouge/tir)
-		const enemy : BaseEnemy = Math.random() >= 0.5 ? new EnemyMove(id, startX, randomY) : new EnemyShoots(id, startX, randomY);
+		const enemy : BaseEnemy = Math.random() >= 0.5 ? new EnemyMove(startX, randomY, id) : new EnemyShoots(startX, randomY, id);
 		enemy.vector[0] = -100;
 		this.enemies.push(enemy);
 	}

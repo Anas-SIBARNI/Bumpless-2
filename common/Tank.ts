@@ -1,5 +1,6 @@
 import type { Hitbox, MoveInfo } from "./types.ts";
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from "./variables.ts";
+import { VisualEntity } from "./VisualEntity.ts";
 
 const MAX_DURABILITY = 20;
 
@@ -10,31 +11,28 @@ const ACCELERATION = 0.10;
 
 const ROTATION_SPEED = 0.11;
 
-const DEFAULT_ANGLE = 0;
+const DEFAULT_SIZE_TANK = 50;
 
-export default class Tank {
+export default class Tank extends VisualEntity{
 
     static TANKS: Tank[] = new Array<Tank>();
 
     durability: number;
     speed: number;
-    position: [number, number];
     rotation_speed: number;
-    angle: number;
 
     lastMoveInfo: MoveInfo;
 
-    width: number;
-    height: number;
 
     constructor(initial_x: number, initial_y: number) {
+        super(initial_x, initial_y);
+
         this.durability = MAX_DURABILITY;
         this.speed = MIN_SPEED;
-        this.position = [initial_x, initial_y];
         this.rotation_speed = ROTATION_SPEED;
-        this.angle = DEFAULT_ANGLE;
-        this.width = 50;
-        this.height = 50;
+
+        this.width = DEFAULT_SIZE_TANK;
+        this.height = DEFAULT_SIZE_TANK;
 
         this.lastMoveInfo = {
             rotateRight: false,
@@ -133,12 +131,4 @@ export default class Tank {
         this.durability -= damage;
     }
 
-    public getHitbox(): Hitbox {
-        return {
-            minX: this.position[0],
-            maxX: this.position[0] + this.width,
-            minY: this.position[1],
-            maxY: this.position[1] + this.height
-        };
-    }
 }

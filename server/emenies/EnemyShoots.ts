@@ -6,8 +6,8 @@ export const DEGATS_ROCKETS_ENNEMIE = 1;
 export class EnemyShoots extends EnemyMove {
     lastShootTime : number
 
-    constructor(id : string, x : number, y : number){
-        super(id, x, y);
+    constructor(x : number, y : number, id : string){
+        super(x, y, id);
 
         this.lastShootTime = 0;
     }

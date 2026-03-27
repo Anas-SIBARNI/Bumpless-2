@@ -1,32 +1,32 @@
 import type { EnemyShoots } from "../server/emenies/EnemyShoots.ts";
 import type Tank from "./Tank.ts";
-import type { Hitbox } from "./types.ts";
+import { VisualEntity } from "./VisualEntity.ts";
 
 export const SPEED_ROCKET = 5;
 export const DELAY_ROCKET = 100; // in ms
 export const DURATION_ROCKET = 5000; // in ms
 export const MAX_NUMBER_ROCKETS = 50;
+const DEFAULT_SIZE_ROCKETS = 25; 
 
-export default class Rocket {
+export default class Rocket extends VisualEntity {
 
     sender: Tank | EnemyShoots;
-    position: [number, number];
-    vector: [number, number];
-    width: number;
-    height: number;
+    
     spawnTime: number;
 
     targetPosition: [number, number] | null = null;
 
     constructor(sender: Tank | EnemyShoots) {
-        this.spawnTime = Date.now();
+        const initial_x = sender.position[0] + sender.width / 2;
+        const initial_y = sender.position[1] + sender.height / 2;
+        super(initial_x, initial_y);
         this.sender = sender;
-        this.width = 25;
-        this.height = 25;
-        this.position = [
-            this.sender.position[0] + this.sender.width / 2,
-            this.sender.position[1] + this.sender.height / 2
-        ];
+
+        this.spawnTime = Date.now();
+
+        this.width = DEFAULT_SIZE_ROCKETS;
+        this.height = DEFAULT_SIZE_ROCKETS;
+
         this.vector = this.getVector(this.sender.angle);
     }
 
@@ -57,14 +57,5 @@ export default class Rocket {
         const dy = a[1] - b[1];
         const length = Math.sqrt(dx * dx + dy * dy);
         return [dx / length, dy / length];
-    }
-
-    public getHitbox(): Hitbox {
-        return {
-            minX: this.position[0],
-            maxX: this.position[0] + this.width,
-            minY: this.position[1],
-            maxY: this.position[1] + this.height
-        };
     }
 }

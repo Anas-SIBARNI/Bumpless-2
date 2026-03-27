@@ -9,8 +9,8 @@ export class EnemyMove extends BaseEnemy {
     public speed: number;
     public angle: number;
 
-    constructor(id : string, x : number, y : number){
-        super(id, x, y);
+    constructor(x : number, y : number, id : string){
+        super(x, y, id);
 
         this.vector = [0, 0];
         this.speed = DEFAULT_SPEED;

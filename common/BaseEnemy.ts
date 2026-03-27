@@ -1,16 +1,10 @@
 import type Tank from "./Tank.ts";
-import type {Hitbox} from "./types.ts";
+import { VisualEntity } from "./VisualEntity.ts";
 
 
-export abstract class BaseEnemy {
+export abstract class BaseEnemy extends VisualEntity{
     public id: string;
     public type: string = "base";
-
-    public position: [number, number];
-    public vector: [number, number];
-
-    public width: number = 30;
-    public height: number = 30;
 
     public durability: number = 2;
     public maxDurability: number = 2;
@@ -19,12 +13,9 @@ export abstract class BaseEnemy {
 
     public isBroken: boolean = false;
 
-    
-
-    constructor(id: string, x: number, y: number) {
+    constructor(initial_x: number, initial_y: number, id: string) {
+        super(initial_x, initial_y);
         this.id = id;
-        this.position = [x, y];
-        this.vector = [0, 0];
     }
 
     public abstract update(deltaTime: number, target: Tank): void;
@@ -45,17 +36,5 @@ export abstract class BaseEnemy {
 
     public break(): void {
         this.isBroken = true;
-    }
-
-    public getHitbox(): Hitbox {
-        return {
-            minX: this.position[0],
-            maxX: this.position[0] + this.width,
-            minY: this.position[1],
-            maxY: this.position[1] + this.height
-        };
-    }
-
-
-    
+    }    
 }
