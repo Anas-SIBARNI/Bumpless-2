@@ -1,20 +1,10 @@
 import View from './View.ts';
 import { socket } from '../main.ts';
 import { initInputs } from "../input.ts";
-import type Tank from '../../../common/Tank.ts';
-import type { BaseEnemy } from '../../../common/BaseEnemy.ts';
 import {CANVAS_HEIGHT, CANVAS_WIDTH} from "../../../common/variables.ts";
-import type Rocket from '../../../common/Rocket.ts';
-import type { BonusType } from '../../../common/types.ts';
-import type Bonus from '../../../common/Bonus.ts';
+import { VisualEntity } from "../../../common/VisualEntity.ts";
 import Router from '../Router.ts';
-
-
-const DEFAULT_IMAGE_SRC = '/img/tank-droite.png';
-const ENEMY_IMAGE_SRC = '/img/tank.png';
-const ROCKET_IMAGE_SRC = 'assets/image/items/missile.png';
-const TARGET_IMAGE_SRC = 'assets/image/items/target.png';
-
+import type { VisualEntityType } from '../../../common/types.ts';
 
 export default class GameView extends View {
 	gameCanvas: HTMLCanvasElement;
@@ -22,23 +12,10 @@ export default class GameView extends View {
 	gameTimer: HTMLElement;
 	gameDefeated: HTMLElement;
 	nbVaincus: number;
-	tankImage : HTMLImageElement;
 	time:number;
-	player: { x: number, y: number } | null = null;
-	enemyImage: HTMLImageElement;
-	rocketImage: HTMLImageElement;
-
-	// MODIFICATION : Remplacement de currentTank par un dictionnaire currentTanks
-	currentTanks: Record<string, Tank> = {};
-
-	targetImage: HTMLImageElement;
-	currentEnemies: Array<BaseEnemy> = [];
-	currentRockets: Array<Rocket> = [];
-	bonusImages: Record<BonusType, HTMLImageElement>;
-	bonuses: Bonus[];
-
-
-	startTime:number;
+	startTime: number;
+	images!: Record<VisualEntityType, HTMLImageElement>;
+	gameEntities: Array<VisualEntity>;
 
 	constructor(element: HTMLElement) {
 		super(element);
@@ -51,173 +28,53 @@ export default class GameView extends View {
 		this.gameCanvas.width = CANVAS_WIDTH;
 		this.gameCanvas.height = CANVAS_HEIGHT;
 
-		this.tankImage = new Image();
-		this.tankImage.src = DEFAULT_IMAGE_SRC;
+		this.gameEntities = new Array<VisualEntity>;
 
-		this.enemyImage = new Image();
-		this.enemyImage.src = ENEMY_IMAGE_SRC;
-		
-		this.rocketImage = new Image();
-		this.rocketImage.src = ROCKET_IMAGE_SRC;
-
-		this.targetImage = new Image();
-		this.targetImage.src = TARGET_IMAGE_SRC;
-
-
-		// BONUS
-		this.bonusImages = {
-			"speed": new Image(),
-			"durability": new Image()
+		this.images = {
+			"Player": new Image(),
+			"Ennemie": new Image(),
+			"Rocket": new Image(),
+			"DurabilityBonus": new Image(),
+			"SpeedBonus": new Image()
 		};
-
-		this.bonusImages["speed"].src = '/assets/image/items/wheel.png';
-		this.bonusImages["durability"].src = '/assets/image/items/cle.png';
-
-		this.bonuses = [];
+		this.images["SpeedBonus"].src = '/assets/image/items/wheel.png';
+		this.images["DurabilityBonus"].src = '/assets/image/items/cle.png';
+		this.images["Player"].src = "/img/tank.png";
+		this.images["Ennemie"].src = '/assets/image/items/cle.png';
+		this.images["Rocket"].src = "assets/image/items/missile.png";
 		
 		this.time = 0;
 		this.nbVaincus = 0;
 
-		
-		// events server
-
 		// MODIFICATION : Écoute de "gameUpdate" avec la nouvelle structure
-		socket.on("gameUpdate", game => {
-			if(game.isGameOver){
-				Router.navigate("/rejouer");
-			} else {
-				this.currentTanks = game.tanks;
 
-				this.currentEnemies = game.enemies;
-
-				this.currentRockets = game.currentRockets as Array<Rocket>;
-				this.bonuses = game.bonuses as Bonus[];
-				this.time = game.gameTime;
-				this.nbVaincus = game.nbVaincus;
-				this.drawScene();
-			}
-
-		});
 		this.startTime = performance.now();
-	}
-
-	draw() {
-		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
+		this.getGameUpdate();
 	}
 
 	show() {
 		super.show();
-
-		// Retrait de la ligne `socket.emit('playerJoin', userName);`
-		// L'envoi se fait désormais dans main.ts (bouton Solo ou bouton Créer/Rejoindre)
-
 		this.resizeCanvas();
 		window.addEventListener('resize', () => this.resizeCanvas());
 		initInputs();
 	}
 
 
-	drawScene() {
+	draw() {
 		this.gameContext.clearRect(0, 0, this.gameCanvas.width, this.gameCanvas.height);
+		this.renderATH();
+		this.renderCanvas();
+	}
 
-		//  On boucle sur TOUS les tanks du dictionnaire pour les dessiner
-		for (const id in this.currentTanks) {
-			this.renderTank(this.currentTanks[id]);
-		}
+	renderATH(){
+		//this.gameTimer.innerText = `temps : ${this.time} s`;
+		//this.gameDefeated.innerText = `Vaincus : ${this.nbVaincus} ennemies`;
+	}
 
-		for (const enemy of this.currentEnemies) {
-			this.renderEnemy(enemy);
-		}
-
-		this.currentRockets.forEach(rocket => this.renderRocket(rocket));
-
-		this.bonuses.forEach(bonus => {
-			this.renderBonus(bonus);
+	renderCanvas(){
+		this.gameEntities.forEach((entity) => {
+			this.renderVisualEntity(entity)
 		});
-
-		this.gameTimer.innerText = `temps : ${this.time} s`;
-		this.gameDefeated.innerText = `Vaincus : ${this.nbVaincus} ennemies`;
-	}
-
-	renderTank(tank: Tank) {
-		this.gameContext.save();
-		this.gameContext.translate(tank.position[0] + tank.width / 2, tank.position[1] + tank.height / 2);
-		this.gameContext.rotate(tank.angle);
-		this.gameContext.drawImage(
-			this.tankImage,
-			-tank.width / 2,
-			-tank.height / 2,
-			tank.height,
-			tank.width
-		);
-		this.gameContext.restore();
-	}
-
-	renderEnemy(enemy: BaseEnemy) {
-		this.gameContext.save();
-		this.gameContext.translate(enemy.position[0], enemy.position[1]);
-		const angle = Math.atan2(enemy.vector[1], enemy.vector[0]);
-		const corrected = angle + Math.PI / 2;
-		this.gameContext.rotate(corrected);
-		this.gameContext.drawImage(
-			this.enemyImage,
-			-enemy.width / 2,
-			-enemy.height / 2,
-			enemy.width,
-			enemy.height
-		);
-		this.gameContext.restore();
-	}
-
-	renderRocket(rocket: Rocket) {
-		this.gameContext.save();
-		const angle = Math.atan2(rocket.vector[1], rocket.vector[0]);
-		this.gameContext.translate(rocket.position[0], rocket.position[1]);
-		this.gameContext.rotate(angle);
-		this.gameContext.drawImage(
-			this.rocketImage,
-			rocket.width,
-			-rocket.height/2,
-			rocket.width,
-			rocket.height
-		);
-		this.gameContext.restore();
-
-		if (rocket.targetPosition) {
-			this.gameContext.save();
-			this.gameContext.translate(rocket.targetPosition[0], rocket.targetPosition[1]);
-
-			const pulse = 1.3 + Math.sin(Date.now() / 400) * 0.90; // oscille entre 0.8 et 1.2
-			const size = rocket.width * pulse;
-
-			this.gameContext.drawImage(
-				this.targetImage,
-				-size / 2,
-				-size / 2,
-				size,
-				size
-			);
-			this.gameContext.restore();
-		}
-
-	}
-
-	renderBonus(bonus: Bonus){
-		const img: HTMLImageElement = this.bonusImages[bonus.type];
-
-		if (img) {
-			this.gameContext.save();
-			this.gameContext.translate(bonus.position[0] + bonus.width / 2, bonus.position[1] + bonus.height / 2);
-			this.gameContext.rotate(bonus.angle);
-			this.gameContext.drawImage(
-				img,
-				-bonus.width / 2,
-				-bonus.height / 2,
-				bonus.width,
-				bonus.height
-			);
-			this.gameContext.restore();
-		} else console.log("problème image bonus");
 	}
 
 	resizeCanvas() {
@@ -231,5 +88,37 @@ export default class GameView extends View {
 			this.gameCanvas.style.width = W + 'px';
 			this.gameCanvas.style.height = (W * CANVAS_HEIGHT / CANVAS_WIDTH) + 'px';
 		}
+	}
+
+	renderVisualEntity(entity: VisualEntity){
+		this.gameContext.save();
+		this.gameContext.translate(entity.position[0], entity.position[1]);
+		this.gameContext.rotate(entity.angle);
+		this.gameContext.drawImage(
+			this.images[entity.entityType!],
+			-entity.width / 2,
+			-entity.height / 2,
+			entity.width,
+			entity.height
+		);
+		this.gameContext.restore();
+	}
+
+	getGameUpdate(){
+		socket.on("gameUpdate", game => {
+			if(game.isGameOver){
+				Router.navigate("/rejouer");
+			} else {
+				this.time = game.gameTime;
+				this.gameEntities.push(game.tanks);
+				this.gameEntities.push(game.enemies);
+				this.gameEntities.push(game.currentRockets);
+				this.gameEntities.push(game.bonuses);
+				this.gameDefeated = game.isGameOver;
+				this.nbVaincus = game.nbVaincus;
+				this.draw();
+			}
+
+		});
 	}
 }

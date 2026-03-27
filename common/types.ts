@@ -1,12 +1,14 @@
 import type View from "../client/src/views/View";
 
 export type BonusType = "speed" | "durability";
-export type VisualEntityType = "VisualEntity" | "Player" | "Ennemie" | "Rocket" | "DurabilityBonus" | "SpeedBonus";
+export type VisualEntityType = "Player" | "Ennemie" | "Rocket" | "DurabilityBonus" | "SpeedBonus";
 export interface Route {
     path: string;
     view: View;
     title: string
 }
+
+
 
 export interface MoveInfo {
     rotateRight: boolean,

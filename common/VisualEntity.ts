@@ -14,7 +14,7 @@ export abstract class VisualEntity {
     public height: number;
     public angle: number;
 
-    public entityType: VisualEntityType = "VisualEntity";
+    public entityType: VisualEntityType | undefined;
 
     constructor(initial_x: number, initial_y: number) {
         this.position = [initial_x, initial_y];
