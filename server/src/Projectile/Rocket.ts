@@ -20,19 +20,21 @@ export default class Rocket extends VisualEntity {
         const initial_x = sender.position[0] + sender.width / 2;
         const initial_y = sender.position[1] + sender.height / 2;
         super(initial_x, initial_y);
+        this.entityType = "Rocket";
         this.sender = sender;
 
         this.spawnTime = Date.now();
 
         this.width = DEFAULT_SIZE_ROCKETS;
         this.height = DEFAULT_SIZE_ROCKETS;
-
+        this.angle = this.getAngle();
         this.vector = this.getVector(this.sender.angle);
     }
 
     move(): void {
         this.position[0] += this.vector[0] * SPEED_ROCKET;
         this.position[1] += this.vector[1] * SPEED_ROCKET;
+        this.angle = this.getAngle();
     }
 
     getVector(angle: number): [number, number] {

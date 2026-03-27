@@ -39,9 +39,9 @@ export default class GameView extends View {
 		};
 		this.images["SpeedBonus"].src = '/assets/image/items/wheel.png';
 		this.images["DurabilityBonus"].src = '/assets/image/items/cle.png';
-		this.images["Player"].src = "/img/tank.png";
-		this.images["Ennemie"].src = '/assets/image/items/cle.png';
-		this.images["Rocket"].src = "assets/image/items/missile.png";
+		this.images["Player"].src = "/img/tank-droite.png";
+		this.images["Ennemie"].src = '/img/tank3.png';
+		this.images["Rocket"].src = "/assets/image/items/missile.png";
 		
 		this.time = 0;
 		this.nbVaincus = 0;
@@ -91,16 +91,12 @@ export default class GameView extends View {
 	}
 
 	renderVisualEntity(entity: VisualEntity){
+		const img = this.images[entity.entityType!];
+
 		this.gameContext.save();
-		this.gameContext.translate(entity.position[0], entity.position[1]);
+		this.gameContext.translate(entity.position[0] + entity.width / 2, entity.position[1] + entity.height / 2);
 		this.gameContext.rotate(entity.angle);
-		this.gameContext.drawImage(
-			this.images[entity.entityType!],
-			-entity.width / 2,
-			-entity.height / 2,
-			entity.width,
-			entity.height
-		);
+		this.gameContext.drawImage(img, -entity.width / 2, -entity.height / 2, entity.width, entity.height);
 		this.gameContext.restore();
 	}
 
@@ -110,15 +106,19 @@ export default class GameView extends View {
 				Router.navigate("/rejouer");
 			} else {
 				this.time = game.gameTime;
-				this.gameEntities.push(game.tanks);
-				this.gameEntities.push(game.enemies);
-				this.gameEntities.push(game.currentRockets);
-				this.gameEntities.push(game.bonuses);
-				this.gameDefeated = game.isGameOver;
 				this.nbVaincus = game.nbVaincus;
+
+				// ✅ Réinitialise à chaque frame
+				this.gameEntities = [
+					...(game.tanks),
+					...(game.enemies),
+					...(game.currentRockets),
+					...(game.bonuses),
+				];
+				console.log("entityTypes reçus :", this.gameEntities.map(e => e.entityType));
+
 				this.draw();
 			}
-
 		});
 	}
 }
