@@ -40,7 +40,7 @@ export default class GameView extends View {
 		this.images["SpeedBonus"].src = '/assets/image/items/wheel.png';
 		this.images["DurabilityBonus"].src = '/assets/image/items/cle.png';
 		this.images["Player"].src = "/img/tank-droite.png";
-		this.images["Ennemie"].src = '/img/tank3.png';
+		this.images["Ennemie"].src = '/img/tank-droite.png';
 		this.images["Rocket"].src = "/assets/image/items/missile.png";
 		
 		this.time = 0;
@@ -67,8 +67,8 @@ export default class GameView extends View {
 	}
 
 	renderATH(){
-		//this.gameTimer.innerText = `temps : ${this.time} s`;
-		//this.gameDefeated.innerText = `Vaincus : ${this.nbVaincus} ennemies`;
+		this.gameTimer.innerText = `temps : ${this.time} s`;
+		this.gameDefeated.innerText = `Vaincus : ${this.nbVaincus} ennemies`;
 	}
 
 	renderCanvas(){

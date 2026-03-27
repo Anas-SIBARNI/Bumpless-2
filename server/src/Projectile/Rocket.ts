@@ -17,8 +17,8 @@ export default class Rocket extends VisualEntity {
     targetPosition: [number, number] | null = null;
 
     constructor(sender: Tank | EnemyShoots) {
-        const initial_x = sender.position[0] + sender.width / 2;
-        const initial_y = sender.position[1] + sender.height / 2;
+        const initial_x = sender.position[0] + sender.width/2;
+        const initial_y = sender.position[1] + sender.height/2;
         super(initial_x, initial_y);
         this.entityType = "Rocket";
         this.sender = sender;
