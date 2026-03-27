@@ -232,6 +232,7 @@ export default class Game {
 				for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 					if (rocket.isColliding(enemy.getHitbox())) {
 						enemy.break();
+						this.nbVaincus++
 						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
 					}
 				}
