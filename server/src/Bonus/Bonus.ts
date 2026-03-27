@@ -1,6 +1,6 @@
-import type Tank from "./Tank.ts";
-import type { BonusType } from "./types.ts";
-import { VisualEntity } from "./VisualEntity.ts";
+import type Tank from "../Tank/Tank.ts";
+import type { BonusType } from "../../../common/types.ts";
+import { VisualEntity } from "../../../common/VisualEntity.ts";
 
 export const DEFAULT_BONUS_SIZE = 50;
 

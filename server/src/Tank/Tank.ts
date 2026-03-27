@@ -1,5 +1,5 @@
-import type { MoveInfo } from "./types.ts";
-import { VisualEntity } from "./VisualEntity.ts";
+import type { MoveInfo } from "../../../common/types.ts";
+import { VisualEntity } from "../../../common/VisualEntity.ts";
 
 const MAX_DURABILITY = 20;
 

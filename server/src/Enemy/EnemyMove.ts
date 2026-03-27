@@ -1,5 +1,5 @@
-import { BaseEnemy } from "../../common/BaseEnemy.ts";
-import type Tank from "../../common/Tank.ts";
+import { BaseEnemy } from "../Enemy/BaseEnemy.ts";
+import type Tank from "../Tank/Tank.ts";
 
 const DEFAULT_SPEED = 50;
 
@@ -7,10 +7,11 @@ export class EnemyMove extends BaseEnemy {
 
     public vector: [number, number];
     public speed: number;
-    public angle: number;
+    public angle: number;    
 
     constructor(x : number, y : number, id : string){
         super(x, y, id);
+        this.entityType = "Ennemie";
 
         this.vector = [0, 0];
         this.speed = DEFAULT_SPEED;

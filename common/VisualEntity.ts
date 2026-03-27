@@ -1,4 +1,4 @@
-import type { Hitbox } from "./types.ts";
+import type { Hitbox, VisualEntityType } from "./types.ts";
 
 
 const DEFAULT_ANGLE = 0;
@@ -13,6 +13,8 @@ export abstract class VisualEntity {
     public width: number;
     public height: number;
     public angle: number;
+
+    public entityType: VisualEntityType = "VisualEntity";
 
     constructor(initial_x: number, initial_y: number) {
         this.position = [initial_x, initial_y];

@@ -1,14 +1,14 @@
-import { BaseEnemy, SPAWN_RATE } from "../common/BaseEnemy.ts";
-import type Bonus from "../common/Bonus.ts";
-import Rocket, { DELAY_ROCKET, DURATION_ROCKET, MAX_NUMBER_ROCKETS } from "../common/Rocket.ts";
+import { BaseEnemy, SPAWN_RATE } from "./src/Enemy/BaseEnemy.ts";
+import type Bonus from "./src/Bonus/Bonus.ts";
+import Rocket, { DELAY_ROCKET, DURATION_ROCKET, MAX_NUMBER_ROCKETS } from "./src/Projectile/Rocket.ts";
 import type { MoveInfo, Hitbox } from "../common/types.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
-import SpeedBonus from "./bonus/SpeedBonus.ts";
-import DurabilityBonus from "./bonus/DurabilityBonus.ts";
-import { EnemyMove } from "./emenies/EnemyMove.ts";
-import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./emenies/EnemyShoots.ts";
-import { DEFAULT_BONUS_SIZE } from "../common/Bonus.ts";
-import TankPlayer from "./tanks/TankPlayer.ts";
+import SpeedBonus from "./src/Bonus/SpeedBonus.ts";
+import DurabilityBonus from "./src/Bonus/DurabilityBonus.ts";
+import { EnemyMove } from "./src/Enemy/EnemyMove.ts";
+import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/Enemy/EnemyShoots.ts";
+import { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
+import TankPlayer from "./src/Tank/TankPlayer.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -236,7 +236,7 @@ export default class Game {
 					}
 				}
 			} else { //sender tank ennemie
-				for (const [id, tank] of this.tanks.entries()) {
+				for (const [, tank] of this.tanks.entries()) {
 					if(tank.isColliding(rocket.getHitbox())){
 						tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
 						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);

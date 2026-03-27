@@ -1,6 +1,6 @@
-import Tank, { ROTATION_SPEED } from "../../common/Tank.ts";
-import type { MoveInfo } from "../../common/types.ts";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../common/variables.ts";
+import Tank, { ROTATION_SPEED } from "../Tank/Tank.ts";
+import type { MoveInfo } from "../../../common/types.ts";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../common/variables.ts";
 
 const MAX_SPEED = 20;
 const DECELERATION = 0.25;
@@ -10,9 +10,8 @@ export default class TankPlayer extends Tank {
 
     constructor(initial_x: number, initial_y: number) {
         super(initial_x, initial_y);
+        this.entityType = "Player";
     }
-
-    
 
     accelerate() {
         if (this.speed + ACCELERATION <= MAX_SPEED) {

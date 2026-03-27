@@ -1,6 +1,6 @@
-import type { EnemyShoots } from "../server/emenies/EnemyShoots.ts";
-import type Tank from "./Tank.ts";
-import { VisualEntity } from "./VisualEntity.ts";
+import type { EnemyShoots } from "../Enemy/EnemyShoots.ts";
+import type Tank from "../Tank/Tank.ts";
+import { VisualEntity } from "../../../common/VisualEntity.ts";
 
 export const SPEED_ROCKET = 5;
 export const DELAY_ROCKET = 100; // in ms

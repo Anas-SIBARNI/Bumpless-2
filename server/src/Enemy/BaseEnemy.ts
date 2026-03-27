@@ -1,10 +1,9 @@
-import Tank from "./Tank.ts";
+import Tank from "../Tank/Tank.ts";
 
 export const SPAWN_RATE = 200;
 
 export abstract class BaseEnemy extends Tank{
     public id: string;
-    public type: string = "base";
 
     public contactDamage: number = 1;
     public scoreValue: number = 50;
@@ -13,6 +12,7 @@ export abstract class BaseEnemy extends Tank{
 
     constructor(initial_x: number, initial_y: number, id: string) {
         super(initial_x, initial_y);
+        this.entityType = "Ennemie";
         this.id = id;
     }
 
