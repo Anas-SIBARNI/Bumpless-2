@@ -2,10 +2,10 @@ import type { EnemyShoots } from "../Enemy/EnemyShoots.ts";
 import type Tank from "../Tank/Tank.ts";
 import { VisualEntity } from "../../../common/VisualEntity.ts";
 
-export const SPEED_ROCKET = 5;
-export const DELAY_ROCKET = 100; // in ms
+export const SPEED_ROCKET = 25;
+export const DELAY_ROCKET = 60; // in ms
 export const DURATION_ROCKET = 5000; // in ms
-export const MAX_NUMBER_ROCKETS = 50;
+export const MAX_NUMBER_ROCKETS = 500;
 const DEFAULT_SIZE_ROCKETS = 25; 
 
 export default class Rocket extends VisualEntity {
