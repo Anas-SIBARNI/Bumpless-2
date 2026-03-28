@@ -1,7 +1,7 @@
 import { BaseEnemy } from "../Enemy/BaseEnemy.ts";
 import type Tank from "../Tank/Tank.ts";
 
-const DEFAULT_SPEED = 50;
+export const DEFAULT_SPEED = 50;
 
 export class EnemyMove extends BaseEnemy {
 

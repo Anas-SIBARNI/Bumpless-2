@@ -35,14 +35,17 @@ export default class GameView extends View {
 			"Ennemie": new Image(),
 			"Rocket": new Image(),
 			"DurabilityBonus": new Image(),
-			"SpeedBonus": new Image()
+			"SpeedBonus": new Image(),
+			"FastEnemy": new Image(),
+			"ArmoredEnemy": new Image()
 		};
 		this.images["SpeedBonus"].src = '/assets/image/items/wheel.png';
 		this.images["DurabilityBonus"].src = '/assets/image/items/cle.png';
 		this.images["Player"].src = "/img/tank-droite.png";
 		this.images["Ennemie"].src = '/img/tank-droite.png';
 		this.images["Rocket"].src = "/assets/image/items/missile.png";
-		
+		this.images["FastEnemy"].src = "/img/speedtank.png";
+		this.images["ArmoredEnemy"].src = "/assets/image/Tank/player1_step6.png";
 		this.time = 0;
 		this.nbVaincus = 0;
 
@@ -107,8 +110,6 @@ export default class GameView extends View {
 			} else {
 				this.time = game.gameTime;
 				this.nbVaincus = game.nbVaincus;
-
-				// ✅ Réinitialise à chaque frame
 				this.gameEntities = [
 					...(game.tanks),
 					...(game.enemies),
