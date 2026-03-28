@@ -5,10 +5,10 @@ import type { MoveInfo, Hitbox } from "../common/types.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
 import SpeedBonus from "./src/Bonus/SpeedBonus.ts";
 import DurabilityBonus from "./src/Bonus/DurabilityBonus.ts";
-import { EnemyMove } from "./src/Enemy/EnemyMove.ts";
 import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/Enemy/EnemyShoots.ts";
 import { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
+import {type EnemyDifficultyType, EnemyFactory} from "./src/Enemy/EnemyFactory.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -105,7 +105,9 @@ export default class Game {
 		}
 
 		// GESTION DES TANKS ENNEMIES
-		if (currentTime - this.lastSpawnTime > SPAWN_RATE) {
+		const dynamicSpawnRate = Math.max(500, SPAWN_RATE - (this.gameTime * 15));
+
+		if (currentTime - this.lastSpawnTime > dynamicSpawnRate) {
 			this.manageNewEnemy();
 			this.lastSpawnTime = currentTime;
 		}
@@ -272,9 +274,43 @@ export default class Game {
 		const id = `enemy_${this.enemyIdCounter}`;
 		const randomY = Math.random() * CANVAS_HEIGHT;
 		const startX = CANVAS_WIDTH - 50;
+		let typeDemande: EnemyDifficultyType = "basic";
+		const jetDeDe = Math.random();
 
-		// choisir un type de tank ennemie (50%/50% enemy qui bouge/tir)
-		const enemy : BaseEnemy = Math.random() >= 0.5 ? new EnemyMove(startX, randomY, id) : new EnemyShoots(startX, randomY, id);
+		// --- PALIER 3 : Après 90 secondes (Le Cauchemar) ---
+		if (this.gameTime >= 90) {
+			// 20% Tireur, 20% Blindé, 30% Rapide, 30% Basique
+			if (jetDeDe < 0.20) {
+				typeDemande = "shoot";
+			} else if (jetDeDe < 0.40) { // 0.20 + 0.20 = 0.40
+				typeDemande = "armored";
+			} else if (jetDeDe < 0.70) { // 0.40 + 0.30 = 0.70
+				typeDemande = "fast";
+			} else {
+				typeDemande = "basic";
+			}
+		}
+		// --- PALIER 2 : Après 60 secondes (Le chaos commence) ---
+		else if (this.gameTime >= 60) {
+			// 20% Blindé, 30% Rapide, 50% Basique (pas encore de tireurs ici)
+			if (jetDeDe < 0.20) {
+				typeDemande = "armored";
+			} else if (jetDeDe < 0.50) { // 0.20 + 0.30 = 0.50
+				typeDemande = "fast";
+			} else {
+				typeDemande = "basic";
+			}
+		}
+		// --- PALIER 1 : Après 30 secondes (On chauffe) ---
+		else if (this.gameTime >= 30) {
+			// 30% Rapide, 70% Basique
+			if (jetDeDe < 0.30) {
+				typeDemande = "fast";
+			} else {
+				typeDemande = "basic";
+			}
+		}
+		const enemy = EnemyFactory.createEnemy(typeDemande, startX, randomY, id);
 		enemy.vector[0] = -100;
 		this.enemies.push(enemy);
 	}

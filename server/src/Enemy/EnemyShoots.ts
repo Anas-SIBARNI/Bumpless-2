@@ -8,7 +8,7 @@ export class EnemyShoots extends EnemyMove {
 
     constructor(x : number, y : number, id : string){
         super(x, y, id);
-        this.entityType = "Ennemie";
+        this.entityType = "ShootEnemy";
 
         this.lastShootTime = 0;
     }

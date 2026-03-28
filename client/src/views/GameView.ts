@@ -37,7 +37,8 @@ export default class GameView extends View {
 			"DurabilityBonus": new Image(),
 			"SpeedBonus": new Image(),
 			"FastEnemy": new Image(),
-			"ArmoredEnemy": new Image()
+			"ArmoredEnemy": new Image(),
+			"ShootEnemy": new Image()
 		};
 		this.images["SpeedBonus"].src = '/assets/image/items/wheel.png';
 		this.images["DurabilityBonus"].src = '/assets/image/items/cle.png';
@@ -45,7 +46,8 @@ export default class GameView extends View {
 		this.images["Ennemie"].src = '/img/tank-droite.png';
 		this.images["Rocket"].src = "/assets/image/items/missile.png";
 		this.images["FastEnemy"].src = "/img/speedtank.png";
-		this.images["ArmoredEnemy"].src = "/assets/image/Tank/player1_step6.png";
+		this.images["ArmoredEnemy"].src = "/img/bigTank.png";
+		this.images["ShootEnemy"].src = "/img/shootTank.png";
 		this.time = 0;
 		this.nbVaincus = 0;
 
