@@ -20,7 +20,7 @@ const AVAILABLE_BONUS_CLASSES = [
 ];
 
 export default class Game {
-	tanks: Map<string, TankPlayer>;
+	tanks: TankPlayer[];
 	playerMoveInfos: Map<string, MoveInfo>;
 	isGameOver: boolean = false;
 
@@ -31,19 +31,17 @@ export default class Game {
 	lastTime: number;
 	lastSpawnTime: number;
 	enemyIdCounter: number;
-	gameTime:number;
+	gameTime: number;
 	score: number;
-	nbVaincus:number;
+	nbVaincus: number;
 	rockets: Array<Rocket>;
 
-
-
 	constructor() {
-		this.tanks = new Map();
+		this.tanks = [];
 		this.playerMoveInfos = new Map();
 
 		this.startTime = performance.now();
-		
+
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;
 		this.enemyIdCounter = 0;
@@ -54,28 +52,24 @@ export default class Game {
 		this.gameTime = 0;
 		this.score = 0;
 		this.nbVaincus = 0;
-
 	}
 
 	addPlayer(id: string) {
-		this.tanks.set(id, new TankPlayer(150, 150));
-		// On initialise ses touches à "false" par défaut
+		this.tanks.push(new TankPlayer(150, 150, id));
+
 		this.playerMoveInfos.set(id, {
 			rotateRight: false, rotateLeft: false, moveForward: false,
 			moveBack: false, shoot: false, mouseX: undefined, mouseY: undefined
 		});
+
 		this.rockets = [];
-
-
 	}
 
-	// AJOUT : Gère la déconnexion d'un joueur
 	removePlayer(id: string) {
-		this.tanks.delete(id);
+		this.tanks = this.tanks.filter(tank => tank.id !== id);
 		this.playerMoveInfos.delete(id);
 
-		// S'il n'y a plus de tanks avec de la durabilité ou connectés, la partie s'arrête
-		if (this.tanks.size === 0) {
+		if (this.tanks.length === 0) {
 			this.isGameOver = true;
 		}
 	}
@@ -96,15 +90,15 @@ export default class Game {
 		this.lastTime = currentTime;
 
 		// boucler sur tous les tanks pour les faire bouger
-		for (const [id, tank] of this.tanks.entries()) {
-			const moveInfo = this.playerMoveInfos.get(id);
+		for (const tank of this.tanks) {
+			const moveInfo = this.playerMoveInfos.get(tank.id);
 			if (moveInfo) {
 				this.moveTank(tank, moveInfo);
 			}
 		}
 
 		// GESTION DES TANKS ENNEMIES
-		const dynamicSpawnRate = Math.max(500, SPAWN_RATE - (this.gameTime * 15));
+		const dynamicSpawnRate = Math.max(200, SPAWN_RATE - (this.gameTime * 15));
 
 		if (currentTime - this.lastSpawnTime > dynamicSpawnRate) {
 			this.manageNewEnemy();

@@ -66,6 +66,7 @@ export default class Room {
             nbVaincus: this.game.nbVaincus,
             isGameOver: this.game.isGameOver
         };
+        console.log(gamePayload.tanks);
         this.io.to(this.id).emit("gameUpdate", gamePayload);
 
         if (this.game.isGameOver) {

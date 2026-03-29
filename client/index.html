@@ -196,14 +196,24 @@
       </table>
     </div>
   </div>
-  <div class="game view fixed inset-0 flex items-center">
-    <div class="absolute top-4 left-4 flex">
-      <!-- <h1 class="text-2xl text-game-primary">BUMPLESS 2</h1> -->
-      <span id="gameTimer" class="text-lg text-game-accent self-center"></span>
-      <span id="gameDefeated" class="text-lg text-game-accent justify-center"></span>
-      <span id="gameDurability" class="text-lg text-game-accent justify-centerr"></span>
+  <div class="game view fixed inset-0 flex items-center justify-center bg-gray-900">
+
+    <div class="absolute top-4 left-4 flex items-center gap-6 bg-black/60 backdrop-blur-sm border border-game-border px-6 py-3 rounded-xl shadow-lg z-10">
+
+      <span id="gameTimer" class="text-lg font-semibold text-game-accent tracking-wide"></span>
+
+      <div class="w-px h-6 bg-game-accent/30 rounded-full"></div>
+
+      <span id="gameDefeated" class="text-lg font-semibold text-game-accent tracking-wide"></span>
+
+      <div class="w-px h-6 bg-game-accent/30 rounded-full"></div>
+
+      <div id="gameDurability" class="flex items-center gap-1 min-h-[24px]"></div>
+
     </div>
-    <canvas class="gameCanvas border-2 border-game-border"></canvas>
+
+    <canvas class="gameCanvas border-2 border-game-border shadow-xl shadow-black/50 rounded-lg"></canvas>
+
   </div>
 
   <div class="rejouer view">

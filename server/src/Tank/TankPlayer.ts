@@ -7,10 +7,11 @@ const DECELERATION = 0.25;
 const ACCELERATION = 0.10;
 
 export default class TankPlayer extends Tank {
-
-    constructor(initial_x: number, initial_y: number) {
+    id: string;
+    constructor(initial_x: number, initial_y: number,id:string) {
         super(initial_x, initial_y);
         this.entityType = "Player";
+        this.id = id;
     }
 
     accelerate() {
