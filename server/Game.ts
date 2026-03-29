@@ -51,7 +51,7 @@ export default class Game {
 	}	
 
 	update() {
-		this.endGame();
+		if (this.isGameOver) return;
 		const deltaTime = this.updateTimer();
 		this.moveTanks();
 		this.dynamicSpawnRate()
@@ -61,10 +61,6 @@ export default class Game {
 		this.manageNewBonus();
 		this.manageRockets();
 		this.computeScore();
-	}
-
-	endGame(): void{
-		if (this.isGameOver) return;
 	}
 
 	updateTimer(): number {
