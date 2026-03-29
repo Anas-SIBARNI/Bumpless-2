@@ -235,6 +235,10 @@ export default class Game {
 				for (const tank of this.tanks) {
 					if(tank.isColliding(rocket.getHitbox())){
 						tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
+						if (tank.durability <= 0) {
+							this.removePlayer(tank.id);
+							break;
+						}
 						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
 					}
 				}

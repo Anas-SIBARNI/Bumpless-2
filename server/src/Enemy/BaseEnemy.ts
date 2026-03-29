@@ -14,6 +14,7 @@ export abstract class BaseEnemy extends Tank{
         super(initial_x, initial_y);
         this.entityType = "Ennemie";
         this.id = id;
+        this.durability = 1;
     }
 
     public abstract update(deltaTime: number, target: Tank): void;
