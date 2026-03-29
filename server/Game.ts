@@ -13,7 +13,6 @@ import {type EnemyDifficultyType, EnemyFactory} from "./src/Enemy/EnemyFactory.t
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
 const MAX_NUMBER_ROCKETS = 500;
-const ROCKET_GUIDE_FACTOR = 0.05;
 
 const AVAILABLE_BONUS_CLASSES = [
 	SpeedBonus,
