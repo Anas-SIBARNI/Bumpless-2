@@ -40,7 +40,8 @@ export default class GameView extends View {
 			"SpeedBonus": new Image(),
 			"FastEnemy": new Image(),
 			"ArmoredEnemy": new Image(),
-			"ShootEnemy": new Image()
+			"ShootEnemy": new Image(),
+			"HomingMissile": new Image()
 		};
 		this.images["SpeedBonus"].src = '/assets/image/items/wheel.png';
 		this.images["DurabilityBonus"].src = '/assets/image/items/cle.png';

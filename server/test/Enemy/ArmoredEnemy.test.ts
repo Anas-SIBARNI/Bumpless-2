@@ -1,8 +1,8 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import type { Hitbox } from "../../../common/types.ts"; // Ajustez le chemin
-import { ArmoredEnemy } from "../../src/Enemy/ArmoredEnemy.ts"; // Ajustez le chemin
-import { DEFAULT_SPEED } from "../../src/Enemy/EnemyMove.ts"; // Ajustez le chemin
+import type { Hitbox } from "../../../common/types.ts";
+import { ArmoredEnemy } from "../../src/Enemy/ArmoredEnemy.ts";
+import { DEFAULT_SPEED } from "../../src/Enemy/EnemyMove.ts"
 
 describe("ArmoredEnemy - Initialisation", () => {
     it("doit avoir les bonnes coordonnées et le bon ID à l'instanciation", () => {
@@ -16,10 +16,10 @@ describe("ArmoredEnemy - Initialisation", () => {
         const enemy = new ArmoredEnemy(0, 0, "armored_2");
 
         assert.strictEqual(enemy.entityType, "ArmoredEnemy");
-        assert.strictEqual(enemy.speed, DEFAULT_SPEED / 2); // Il doit être 2 fois plus lent
-        assert.strictEqual(enemy.durability, 200); // Super résistant
-        assert.strictEqual(enemy.contactDamage, 3); // Fait très mal
-        assert.strictEqual(enemy.scoreValue, 250); // Rapporte gros
+        assert.strictEqual(enemy.speed, DEFAULT_SPEED / 2);
+        assert.strictEqual(enemy.durability, 200);
+        assert.strictEqual(enemy.contactDamage, 3);
+        assert.strictEqual(enemy.scoreValue, 250);
     });
 
     it("doit avoir les dimensions spécifiques du Tank Blindé (70x70)", () => {
