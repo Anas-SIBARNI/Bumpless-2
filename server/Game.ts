@@ -9,6 +9,8 @@ import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/En
 import { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
 import {type EnemyDifficultyType, EnemyFactory} from "./src/Enemy/EnemyFactory.ts";
+import VisualEntityTools from "./src/VisualEntityTools.ts";
+import type Tank from "./src/Tank/Tank.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -47,10 +49,11 @@ export default class Game {
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;
 		this.enemyIdCounter = 0;
-		this.enemies = [];
 
+		this.enemies = [];
 		this.bonuses = [];
 		this.rockets = [];
+
 		this.gameTime = 0;
 		this.score = 0;
 		this.nbVaincus = 0;
@@ -65,8 +68,6 @@ export default class Game {
 			moveBack: false, shoot: false, mouseX: undefined, mouseY: undefined
 		});
 		this.rockets = [];
-
-
 	}
 
 	// AJOUT : Gère la déconnexion d'un joueur
@@ -87,83 +88,34 @@ export default class Game {
 	}
 
 	update() {
-		// FIN JEU
+		// Fin
 		if (this.isGameOver) return;
 
-		// TIMER
+		// Timer
 		const currentTime = performance.now();
 		const deltaTime = (currentTime - this.lastTime) / 1000;
 		this.lastTime = currentTime;
-
-		// boucler sur tous les tanks pour les faire bouger
-		for (const [id, tank] of this.tanks.entries()) {
-			const moveInfo = this.playerMoveInfos.get(id);
-			if (moveInfo) {
-				this.moveTank(tank, moveInfo);
-			}
-		}
-
-		// GESTION DES TANKS ENNEMIES
-		const dynamicSpawnRate = Math.max(500, SPAWN_RATE - (this.gameTime * 15));
-
-		if (currentTime - this.lastSpawnTime > dynamicSpawnRate) {
-			this.manageNewEnemy();
-			this.lastSpawnTime = currentTime;
-		}
-
 		this.gameTime = Math.round((currentTime - this.startTime)/1000);
 
-		// 1. On transforme les valeurs de la Map en tableau UNE SEULE FOIS avant la boucle
-		const availableTanks = Array.from(this.tanks.values());
+		// Tanks (Joueurs)
+		this.moveTanks();
+		
+		// Ennemies
+		this.dynamicSpawnRate()
+		this.setEachEnemyTarget(deltaTime);
+		this.deleteEnemy();
 
-		for (const enemy of this.enemies) {
-			
-			// On s'assure qu'il y a au moins un joueur
-			if (availableTanks.length > 0) {
-				// 1. On prend le premier tank par défaut
-				let closestTank = availableTanks[0];
-
-				enemy.update(deltaTime, closestTank);
-
-				// On calcule sa distance
-				let dx = closestTank.position[0] - enemy.position[0];
-				let dy = closestTank.position[1] - enemy.position[1];
-				let minDistanceSquared = dx * dx + dy * dy;
-
-				// 2. On boucle sur le RESTE des tanks (en commençant à l'index 1)
-				for (let i = 1; i < availableTanks.length; i++) {
-					const tank = availableTanks[i];
-					const currentDx = tank.position[0] - enemy.position[0];
-					const currentDy = tank.position[1] - enemy.position[1];
-					const distanceSquared = currentDx * currentDx + currentDy * currentDy;
-
-					// Si on trouve plus proche, on met à jour
-					if (distanceSquared < minDistanceSquared) {
-						minDistanceSquared = distanceSquared;
-						closestTank = tank;
-					}
-				}
-
-				// On assigne la cible finale
-				enemy.setTarget(closestTank);
-			}
-		}
-
-		// COLLISIONS
+		// Collisions
 		this.checkCollisions();
 
-		this.enemies = this.enemies.filter(enemy => {
-			const isOutOfBounds = enemy.position[0] < -100;
-			return !enemy.isBroken && !isOutOfBounds;
-		});
-
-		// BONUS
+		// Bonus
 		this.manageNewBonus();
 
-		// ROCKETS
+		// Rockets
 		this.manageRockets();
-
-		this.score = this.gameTime * this.nbVaincus;
+		
+		// Score
+		this.computeScore();
 	}
 
 	moveTank(tank: TankPlayer, direction: MoveInfo) {
@@ -172,18 +124,19 @@ export default class Game {
 		if (direction.shoot) { new Rocket(tank); }
 	}
 
-
+	moveTanks(){		
+		// boucler sur tous les tanks pour les faire bouger
+		for (const [id, tank] of this.tanks.entries()) {
+			const moveInfo = this.playerMoveInfos.get(id);
+			if (moveInfo) {
+				this.moveTank(tank, moveInfo);
+			}
+		}
+	}
 
 	checkCollisions() {
 		for (const [id, tank] of this.tanks.entries()) {
-			const tankHitbox: Hitbox = {
-				minX: tank.position[0],
-				maxX: tank.position[0] + tank.width,
-				minY: tank.position[1],
-				maxY: tank.position[1] + tank.height
-			};
-
-			this.checkCollisionsEnemies(id, tankHitbox);
+			this.checkCollisionsEnemies(id, tank.getHitbox());
 
 			// on ne vérifie les bonus QUE si le tank est toujours en vie
 			if (this.tanks.has(id)) {
@@ -245,6 +198,29 @@ export default class Game {
 					}
 				}
 			
+			}
+		}
+	}
+
+	dynamicSpawnRate(){
+		const dynamicSpawnRate = Math.max(100, SPAWN_RATE - (this.gameTime * 15));
+
+		if (this.lastTime - this.lastSpawnTime > dynamicSpawnRate) {
+			this.manageNewEnemy();
+			this.lastSpawnTime = this.lastTime;
+		}
+	}
+
+	setEachEnemyTarget(deltaTime: number) {
+		// On transforme les valeurs de la Map en tableau une seule fois avant la boucle
+		const availableTanks = Array.from(this.tanks.values());
+
+		for (const enemy of this.enemies) {
+			// On s'assure qu'il y a au moins un joueur disponible
+			if (availableTanks.length > 0) {
+				const closestTank = VisualEntityTools.findClosest(enemy, availableTanks) as Tank;
+				enemy.update(deltaTime, closestTank);
+				enemy.setTarget(closestTank);
 			}
 		}
 	}
@@ -314,6 +290,13 @@ export default class Game {
 		this.enemies.push(enemy);
 	}
 
+	deleteEnemy(){
+		this.enemies = this.enemies.filter(enemy => {
+			const isOutOfBounds = enemy.position[0] < -100;
+			return !enemy.isBroken && !isOutOfBounds;
+		});
+	}
+
 	manageRockets() {
 		// supprimer les rockets qui ont dépassé leur temps
 		this.rockets = this.rockets.filter(rocket => Date.now() - rocket.spawnTime < rocket.liveTime);
@@ -348,6 +331,10 @@ export default class Game {
 				}
 			}
 		}
+	}
+
+	computeScore(){
+		this.score = this.gameTime * this.nbVaincus;
 	}
 
 	end() {
