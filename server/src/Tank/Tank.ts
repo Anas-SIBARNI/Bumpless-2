@@ -7,7 +7,7 @@ const MIN_SPEED = 7;
 
 export const ROTATION_SPEED = 0.11;
 
-const DEFAULT_SIZE_TANK = 50;
+const DEFAULT_SIZE_TANK = 110;
 
 export default class Tank extends VisualEntity{
 

@@ -45,16 +45,15 @@ export default class GameView extends View {
 		};
 		this.images["SpeedBonus"].src = '/assets/image/items/wheel.png';
 		this.images["DurabilityBonus"].src = '/assets/image/items/cle.png';
-		this.images["Player"].src = "/img/tank-droite.png";
-		this.images["Ennemie"].src = '/img/tank-droite.png';
+		this.images["Player"].src = "/img/tank1.png";
+		this.images["Ennemie"].src = '/img/tank-ennemie1.png';
 		this.images["Rocket"].src = "/assets/image/items/missile.png";
-		this.images["FastEnemy"].src = "/img/speedtank.png";
-		this.images["ArmoredEnemy"].src = "/img/bigTank.png";
-		this.images["ShootEnemy"].src = "/img/shootTank.png";
+		this.images["FastEnemy"].src = "/img/tank-ennemie2.png";
+		this.images["ArmoredEnemy"].src = "/img/tank-ennemie3.png";
+		this.images["ShootEnemy"].src = "/img/tank-ennemie3.png";
 		this.time = 0;
 		this.nbVaincus = 0;
 
-		// MODIFICATION : Écoute de "gameUpdate" avec la nouvelle structure
 
 		this.startTime = performance.now();
 		this.getGameUpdate();

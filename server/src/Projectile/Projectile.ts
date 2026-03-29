@@ -10,7 +10,7 @@ export default class Projectile extends VisualEntity {
     delay: number = 60;
 
     speed: number = 25;
-    size: number = 25; 
+    size: number = 40; 
     targetPosition: [number, number] | null = null;
 
     constructor(sender: Tank) {
