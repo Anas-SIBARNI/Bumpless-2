@@ -8,7 +8,7 @@ export class ArmoredEnemy extends EnemyMove {
         this.durability = 5;
         this.contactDamage = 3;
         this.scoreValue = 250;
-        this.width = 70;
-        this.height = 70;
+        this.width = 80;
+        this.height = 80;
     }
 }

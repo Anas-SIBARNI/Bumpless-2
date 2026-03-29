@@ -1,6 +1,6 @@
 import Tank from "../Tank/Tank.ts";
 
-export const SPAWN_RATE = 2000;
+export const SPAWN_RATE = 3000;
 
 export abstract class BaseEnemy extends Tank{
     public id: string;
@@ -15,6 +15,8 @@ export abstract class BaseEnemy extends Tank{
         this.entityType = "Ennemie";
         this.id = id;
         this.durability = 1;
+        this.width = 90;
+        this.height = 90;
     }
 
     public abstract update(deltaTime: number, target: Tank): void;

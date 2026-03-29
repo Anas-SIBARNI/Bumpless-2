@@ -10,8 +10,8 @@ import { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
 import {type EnemyDifficultyType, EnemyFactory} from "./src/Enemy/EnemyFactory.ts";
 
-const TAUX_BONUS = 0.01;
-const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
+const TAUX_BONUS = 0.001;
+const NB_MAX_BONUSES = 3; // nb max de bonus en simultané
 const MAX_NUMBER_ROCKETS = 500;
 
 const AVAILABLE_BONUS_CLASSES = [

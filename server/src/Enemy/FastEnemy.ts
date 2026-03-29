@@ -10,7 +10,7 @@ export class FastEnemy extends EnemyMove {
         this.scoreValue = 100;
 
 
-        this.width = 40;
-        this.height = 40;
+        this.width = 60;
+        this.height = 60;
     }
 }

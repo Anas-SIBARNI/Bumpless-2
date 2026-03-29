@@ -2,7 +2,7 @@ import type Tank from "../Tank/Tank.ts";
 import type { BonusType } from "../../../common/types.ts";
 import { VisualEntity } from "../../../common/VisualEntity.ts";
 
-export const DEFAULT_BONUS_SIZE = 50;
+export const DEFAULT_BONUS_SIZE = 30;
 
 export default abstract class Bonus extends VisualEntity{
 

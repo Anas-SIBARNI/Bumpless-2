@@ -43,14 +43,14 @@ export default class GameView extends View {
 			"ShootEnemy": new Image(),
 			"HomingMissile": new Image()
 		};
-		this.images["SpeedBonus"].src = '/assets/image/items/wheel.png';
-		this.images["DurabilityBonus"].src = '/assets/image/items/cle.png';
-		this.images["Player"].src = "/img/tank1.png";
-		this.images["Ennemie"].src = '/img/tank-ennemie1.png';
-		this.images["Rocket"].src = "/assets/image/items/missile.png";
-		this.images["FastEnemy"].src = "/img/tank-ennemie2.png";
-		this.images["ArmoredEnemy"].src = "/img/tank-ennemie3.png";
-		this.images["ShootEnemy"].src = "/img/tank-ennemie3.png";
+		this.images["SpeedBonus"].src = '/assets/images/items/wheel.png';
+		this.images["DurabilityBonus"].src = '/assets/images/items/cle.png';
+		this.images["Player"].src = "/assets/images/tanks/tank1.png";
+		this.images["Ennemie"].src = '/assets/images/tanks/tank-ennemie1.png';
+		this.images["Rocket"].src = "/assets/images/items/missile.png";
+		this.images["FastEnemy"].src = "/assets/images/tanks/tank-ennemie2.png";
+		this.images["ArmoredEnemy"].src = "/assets/images/tanks/tank-ennemie3.png";
+		this.images["ShootEnemy"].src = "/assets/images/tanks/tank-ennemie3.png";
 		this.time = 0;
 		this.nbVaincus = 0;
 
@@ -83,7 +83,7 @@ export default class GameView extends View {
 			// On ajoute autant d'images qu'il y a de points de durabilité
 			for(let i = 0; i < this.currentDurability; i++) {
 				const img = document.createElement('img');
-				img.src = '/assets/image/items/cle.png';
+				img.src = '/assets/images/items/cle.png';
 
 				// Taille de l'icône (ajustez w-6 h-6 avec Tailwind si vous les voulez plus grosses)
 				img.className = 'w-6 h-6 object-contain';
