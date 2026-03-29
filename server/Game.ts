@@ -54,7 +54,7 @@ export default class Game {
 		if (this.isGameOver) return;
 		const deltaTime = this.updateTimer();
 		this.moveTanks();
-		this.dynamicSpawnRate()
+		this.dynamicSpawnRate();
 		this.setEachEnemyTarget(deltaTime);
 		this.deleteEnemy();
 		this.checkCollisions();
@@ -202,13 +202,11 @@ export default class Game {
 		const availableTanks = Array.from(this.tanks.values());
 
 		if (availableTanks.length === 0) return;
+		
 		for (const enemy of this.enemies) {
-			// On s'assure qu'il y a au moins un joueur disponible
-			if (availableTanks.length > 0) {
-				const closestTank = VisualEntityTools.findClosest(enemy, availableTanks) as Tank;
-				enemy.update(deltaTime, closestTank);
-				enemy.setTarget(closestTank);
-			}
+			const closestTank = VisualEntityTools.findClosest(enemy, availableTanks) as Tank;
+			enemy.update(deltaTime, closestTank);
+			enemy.setTarget(closestTank);
 		}
 	}
 
