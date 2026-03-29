@@ -1,6 +1,6 @@
 import { BaseEnemy, SPAWN_RATE } from "./src/Enemy/BaseEnemy.ts";
 import type Bonus from "./src/Bonus/Bonus.ts";
-import Rocket, { DELAY_ROCKET, DURATION_ROCKET, MAX_NUMBER_ROCKETS } from "./src/Projectile/Rocket.ts";
+import Rocket from "./src/Projectile/Rocket.ts";
 import type { MoveInfo, Hitbox } from "../common/types.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
 import SpeedBonus from "./src/Bonus/SpeedBonus.ts";
@@ -12,7 +12,7 @@ import {type EnemyDifficultyType, EnemyFactory} from "./src/Enemy/EnemyFactory.t
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
-
+const MAX_NUMBER_ROCKETS = 500;
 const ROCKET_GUIDE_FACTOR = 0.05;
 
 const AVAILABLE_BONUS_CLASSES = [
@@ -317,7 +317,7 @@ export default class Game {
 
 	manageRockets() {
 		// supprimer les rockets qui ont dépassé leur temps
-		this.rockets = this.rockets.filter(rocket => Date.now() - rocket.spawnTime < DURATION_ROCKET);
+		this.rockets = this.rockets.filter(rocket => Date.now() - rocket.spawnTime < rocket.liveTime);
 
 		// ne pas dépasser MAX_NUMBER_ROCKETS rockets dans le jeu en simultané
 		if (this.rockets.length > MAX_NUMBER_ROCKETS) this.rockets.shift();
@@ -333,7 +333,7 @@ export default class Game {
 				continue;
 			}
 			if (moveInfo.shoot){
-				if (this.rockets.filter(rocket => rocket.sender === tank && Date.now() - rocket.spawnTime < DELAY_ROCKET).length === 0) { // ne pas tirer trop vite respecter DELAY_ROCKET
+				if (this.rockets.filter(rocket => rocket.sender === tank && Date.now() - rocket.spawnTime < rocket.delay).length === 0) { // ne pas tirer trop vite respecter DELAY_ROCKET
 					this.rockets.push(new Rocket(tank));
 				}
 			};
@@ -348,17 +348,6 @@ export default class Game {
 					enemy.lastShootTime = now;
 				}
 			}
-		}
-
-		if (this.enemies.length > 0) {
-			this.rockets.forEach((rocket, i) => {
-				if(rocket.sender instanceof TankPlayer) {
-					const targetIndex = Math.min(i, this.enemies.length - 1);
-					const vec = Rocket.computeVec(this.enemies[targetIndex].position, rocket.position);
-					rocket.getVectorDynamic(vec, ROCKET_GUIDE_FACTOR);
-					rocket.targetPosition = this.enemies[targetIndex].position;
-				}
-			});
 		}
 	}
 
