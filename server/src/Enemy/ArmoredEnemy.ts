@@ -5,7 +5,7 @@ export class ArmoredEnemy extends EnemyMove {
         super(initial_x, initial_y, id);
         this.entityType ="ArmoredEnemy";
         this.speed = DEFAULT_SPEED/2;
-        this.durability = 200;
+        this.durability = 5;
         this.contactDamage = 3;
         this.scoreValue = 250;
         this.width = 70;

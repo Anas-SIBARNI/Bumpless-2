@@ -226,13 +226,13 @@ export default class Game {
 			if(rocket.sender instanceof TankPlayer){
 				for (const enemy of this.enemies.filter(e => !e.isBroken)) {
 					if (rocket.isColliding(enemy.getHitbox())) {
-						enemy.break();
+						enemy.takeDamage(1);
 						this.nbVaincus++
 						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
 					}
 				}
 			} else { //sender tank ennemie
-				for (const [, tank] of this.tanks.entries()) {
+				for (const tank of this.tanks) {
 					if(tank.isColliding(rocket.getHitbox())){
 						tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
 						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);

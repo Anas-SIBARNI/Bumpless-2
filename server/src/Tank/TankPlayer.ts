@@ -8,8 +8,12 @@ const ACCELERATION = 0.10;
 
 export default class TankPlayer extends Tank {
     id: string;
+    initial_x:number;
+    initial_y:number;
     constructor(initial_x: number, initial_y: number,id:string) {
         super(initial_x, initial_y);
+        this.initial_x = initial_x;
+        this.initial_y = initial_y;
         this.entityType = "Player";
         this.id = id;
     }
@@ -90,5 +94,11 @@ export default class TankPlayer extends Tank {
         this.angle = Math.atan2(moveInfo.mouseY! - tankCenterY, moveInfo.mouseX! - tankCenterX);
 
 
+    }
+
+    takeDamage(damage: number) {
+        super.takeDamage(damage);
+        this.position[0] = this.initial_x;
+        this.position[1] = this.initial_y;
     }
 }

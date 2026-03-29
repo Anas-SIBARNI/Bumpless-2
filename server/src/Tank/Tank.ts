@@ -45,6 +45,7 @@ export default class Tank extends VisualEntity{
 
     takeDamage(damage: number) {
         this.durability -= damage;
+
     }
 
 }
