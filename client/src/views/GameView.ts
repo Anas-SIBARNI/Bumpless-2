@@ -74,18 +74,18 @@ export default class GameView extends View {
 	}
 
 	renderATH(){
-		this.gameTimer.innerText = `temps : ${this.time} s`;
-		this.gameDefeated.innerText = `	Vaincus : ${this.nbVaincus} ennemies`;
+		this.gameTimer.innerText = `Timer : ${this.time} s`;
+		this.gameDefeated.innerText = `Cible détruites : ${this.nbVaincus}`;
 		if (this.gameDurability.children.length !== this.currentDurability) {
 
-			this.gameDurability.innerHTML = '	durabilité :'; // On vide le conteneur
+			this.gameDurability.innerHTML = 'Durabilité : '; // On vide le conteneur
 
 			// On ajoute autant d'images qu'il y a de points de durabilité
 			for(let i = 0; i < this.currentDurability; i++) {
 				const img = document.createElement('img');
 				img.src = '/assets/images/items/cle.png';
 
-				// Taille de l'icône (ajustez w-6 h-6 avec Tailwind si vous les voulez plus grosses)
+				// Taille de l'icône
 				img.className = 'w-6 h-6 object-contain';
 
 				this.gameDurability.appendChild(img);
