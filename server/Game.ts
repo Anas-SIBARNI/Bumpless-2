@@ -169,7 +169,7 @@ export default class Game {
 
 
 	checkCollisions() {
-		for (const [id, tank] of this.tanks.entries()) {
+		for (const tank of this.tanks) {
 			const tankHitbox: Hitbox = {
 				minX: tank.position[0],
 				maxX: tank.position[0] + tank.width,
@@ -177,10 +177,10 @@ export default class Game {
 				maxY: tank.position[1] + tank.height
 			};
 
-			this.checkCollisionsEnemies(id, tankHitbox);
-
+			this.checkCollisionsEnemies(tank.id, tankHitbox);
+			const isTankStillAlive = this.tanks.some(t => t.id === tank.id);
 			// on ne vérifie les bonus QUE si le tank est toujours en vie
-			if (this.tanks.has(id)) {
+			if (isTankStillAlive) {
 				this.checkCollisionsBonus(tank);
 			}
 		}
@@ -189,8 +189,8 @@ export default class Game {
     }
 	
 	checkCollisionsEnemies(tankId: string, tankHitbox: Hitbox): void {
-		// 1. On récupère le tank à jour depuis la Map
-		const tank = this.tanks.get(tankId);
+		// 1. On récupère le tank à jour depuis l'array
+		const tank = this.tanks.find(t => t.id === tankId)
 
 		// S'il n'existe pas (ou plus), on arrête tout de suite
 		if (!tank) return;
@@ -320,7 +320,7 @@ export default class Game {
 
 		// gérer tir joueurs
 		for (const [id, moveInfo] of this.playerMoveInfos.entries()) {
-			const tank = this.tanks.get(id);
+			const tank = this.tanks.find(t => t.id === id)
 			if(!tank) {
 				console.log("tank non trouvé par rapport à moveInfo id");
 				continue;
