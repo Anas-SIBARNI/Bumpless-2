@@ -24,11 +24,9 @@ export default class Game {
 	tanks: Map<string, TankPlayer>;
 	playerMoveInfos: Map<string, MoveInfo>;
 	isGameOver: boolean = false;
-
 	startTime: number;
 	enemies: BaseEnemy[];
 	bonuses: Array<Bonus>;
-
 	lastTime: number;
 	lastSpawnTime: number;
 	enemyIdCounter: number;
@@ -37,26 +35,49 @@ export default class Game {
 	nbVaincus:number;
 	rockets: Array<Rocket>;
 
-
-
 	constructor() {
 		this.tanks = new Map();
 		this.playerMoveInfos = new Map();
-
 		this.startTime = performance.now();
-		
 		this.lastTime = this.startTime;
 		this.lastSpawnTime = this.startTime;
 		this.enemyIdCounter = 0;
-
 		this.enemies = [];
 		this.bonuses = [];
 		this.rockets = [];
-
 		this.gameTime = 0;
 		this.score = 0;
 		this.nbVaincus = 0;
+	}	
 
+	update() {
+		this.endGame();
+		const deltaTime = this.updateTimer();
+		this.moveTanks();
+		this.dynamicSpawnRate()
+		this.setEachEnemyTarget(deltaTime);
+		this.deleteEnemy();
+		this.checkCollisions();
+		this.manageNewBonus();
+		this.manageRockets();
+		this.computeScore();
+	}
+
+	endGame(): void{
+		if (this.isGameOver) return;
+	}
+
+	updateTimer(): number {
+		const currentTime = performance.now();
+		const deltaTime = (currentTime - this.lastTime) / 1000;
+		this.lastTime = currentTime;
+		this.gameTime = Math.round((currentTime - this.startTime) / 1000);
+		return deltaTime;
+	}
+
+	moveTank(tank: TankPlayer, direction: MoveInfo) {
+		if (direction.mouseX == null) { tank.moveTankKeyboard(direction); }
+		else { tank.moveTankMouse(direction); }
 	}
 
 	addPlayer(id: string) {
@@ -84,29 +105,6 @@ export default class Game {
 		if (this.playerMoveInfos.has(id)) {
 			this.playerMoveInfos.set(id, moveInfo);
 		}
-	}
-
-	update() {
-		// Fin
-		if (this.isGameOver) return;
-		// Timer
-		const currentTime = performance.now();
-		const deltaTime = (currentTime - this.lastTime) / 1000;
-		this.lastTime = currentTime;
-		this.gameTime = Math.round((currentTime - this.startTime)/1000);
-		this.moveTanks();
-		this.dynamicSpawnRate()
-		this.setEachEnemyTarget(deltaTime);
-		this.deleteEnemy();
-		this.checkCollisions();
-		this.manageNewBonus();
-		this.manageRockets();
-		this.computeScore();
-	}
-
-	moveTank(tank: TankPlayer, direction: MoveInfo) {
-		if (direction.mouseX == null) { tank.moveTankKeyboard(direction); }
-		else { tank.moveTankMouse(direction); }
 	}
 
 	moveTanks(){		
@@ -148,7 +146,6 @@ export default class Game {
 			}
 		}
 	}
-
 
 	checkCollisionsBonus(tank: TankPlayer): void {
 		const hit = tank.findCollisions(this.bonuses);
@@ -208,6 +205,7 @@ export default class Game {
 		// On transforme les valeurs de la Map en tableau une seule fois avant la boucle
 		const availableTanks = Array.from(this.tanks.values());
 
+		if (availableTanks.length === 0) return;
 		for (const enemy of this.enemies) {
 			// On s'assure qu'il y a au moins un joueur disponible
 			if (availableTanks.length > 0) {
@@ -217,7 +215,6 @@ export default class Game {
 			}
 		}
 	}
-
 
 	manageNewBonus(): boolean {
 		// return true si nouveau bonus 
@@ -241,46 +238,28 @@ export default class Game {
 		this.enemyIdCounter++;
 		const id = `enemy_${this.enemyIdCounter}`;
 		const randomY = Math.random() * CANVAS_HEIGHT;
-		const startX = CANVAS_WIDTH - 50;
-		let typeDemande: EnemyDifficultyType = "basic";
-		const jetDeDe = Math.random();
-
-		// --- PALIER 3 : Après 90 secondes (Le Cauchemar) ---
-		if (this.gameTime >= 90) {
-			// 20% Tireur, 20% Blindé, 30% Rapide, 30% Basique
-			if (jetDeDe < 0.20) {
-				typeDemande = "shoot";
-			} else if (jetDeDe < 0.40) { // 0.20 + 0.20 = 0.40
-				typeDemande = "armored";
-			} else if (jetDeDe < 0.70) { // 0.40 + 0.30 = 0.70
-				typeDemande = "fast";
-			} else {
-				typeDemande = "basic";
-			}
-		}
-		// --- PALIER 2 : Après 60 secondes (Le chaos commence) ---
-		else if (this.gameTime >= 60) {
-			// 20% Blindé, 30% Rapide, 50% Basique (pas encore de tireurs ici)
-			if (jetDeDe < 0.20) {
-				typeDemande = "armored";
-			} else if (jetDeDe < 0.50) { // 0.20 + 0.30 = 0.50
-				typeDemande = "fast";
-			} else {
-				typeDemande = "basic";
-			}
-		}
-		// --- PALIER 1 : Après 30 secondes (On chauffe) ---
-		else if (this.gameTime >= 30) {
-			// 30% Rapide, 70% Basique
-			if (jetDeDe < 0.30) {
-				typeDemande = "fast";
-			} else {
-				typeDemande = "basic";
-			}
-		}
-		const enemy = EnemyFactory.createEnemy(typeDemande, startX, randomY, id);
+		const enemy = EnemyFactory.createEnemy(this.selectEnemyType(), CANVAS_WIDTH - 50, randomY, id);
 		enemy.vector[0] = -100;
 		this.enemies.push(enemy);
+	}
+
+	private selectEnemyType(): EnemyDifficultyType {
+		const roll = Math.random();
+		if (this.gameTime >= 90) {
+			if (roll < 0.20) return "shoot";
+			if (roll < 0.40) return "armored";
+			if (roll < 0.70) return "fast";
+			return "basic";
+		}
+		if (this.gameTime >= 60) {
+			if (roll < 0.20) return "armored";
+			if (roll < 0.50) return "fast";
+			return "basic";
+		}
+		if (this.gameTime >= 30) {
+			return roll < 0.30 ? "fast" : "basic";
+		}
+		return "basic";
 	}
 
 	deleteEnemy(){
@@ -291,34 +270,37 @@ export default class Game {
 	}
 
 	manageRockets() {
-		// supprimer les rockets qui ont dépassé leur temps
-		this.rockets = this.rockets.filter(rocket => Date.now() - rocket.spawnTime < rocket.liveTime);
+		this.cleanupRockets();
+		this.moveRockets();
+		this.handlePlayerShoots();
+		this.handleEnemyShoots();
+	}
 
-		// ne pas dépasser MAX_NUMBER_ROCKETS rockets dans le jeu en simultané
+	private cleanupRockets(): void {
+		this.rockets = this.rockets.filter(r => Date.now() - r.spawnTime < r.liveTime);
 		if (this.rockets.length > MAX_NUMBER_ROCKETS) this.rockets.shift();
-	
-		// déplacement de toutes les rockets
-		this.rockets.forEach(rocket => rocket.move());
+	}
 
-		// gérer tir joueurs
+	private moveRockets(): void {
+		this.rockets.forEach(r => r.move());
+	}
+
+	private handlePlayerShoots(): void {
 		for (const [id, moveInfo] of this.playerMoveInfos.entries()) {
 			const tank = this.tanks.get(id);
-			if(!tank) {
-				console.log("tank non trouvé par rapport à moveInfo id");
-				continue;
+			if (!tank) { console.log("tank non trouvé par rapport à moveInfo id"); continue; }
+			if (moveInfo.shoot) {
+				const alreadyShooting = this.rockets.some(r => r.sender === tank && Date.now() - r.spawnTime < r.delay);
+				if (!alreadyShooting) this.rockets.push(new Rocket(tank));
 			}
-			if (moveInfo.shoot){
-				if (this.rockets.filter(rocket => rocket.sender === tank && Date.now() - rocket.spawnTime < rocket.delay).length === 0) { // ne pas tirer trop vite respecter DELAY_ROCKET
-					this.rockets.push(new Rocket(tank));
-				}
-			};
 		}
+	}
 
-		// gérer tir tank enemies
-		for(const enemy of this.enemies) {
-			if(enemy instanceof EnemyShoots){
+	private handleEnemyShoots(): void {
+		for (const enemy of this.enemies) {
+			if (enemy instanceof EnemyShoots) {
 				const now = performance.now();
-				if(now - enemy.lastShootTime >= DELAI_TIR_ENNEMIE){
+				if (now - enemy.lastShootTime >= DELAI_TIR_ENNEMIE) {
 					this.rockets.push(new Rocket(enemy));
 					enemy.lastShootTime = now;
 				}
@@ -335,5 +317,4 @@ export default class Game {
 		this.bonuses = [];
 		this.rockets = [];
 	}
-
 }
