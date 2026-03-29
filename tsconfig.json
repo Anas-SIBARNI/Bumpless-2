@@ -22,5 +22,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["client", "common", "server", "vite.config.ts", "server/src/Projectile/HomingMissile.ts"]
+  "include": ["client", "common", "server", "vite.config.ts", "server/src/Projectile/HomingMissile.ts", "server/src/VisualEntityTools.ts"]
 }
