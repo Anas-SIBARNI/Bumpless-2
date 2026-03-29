@@ -2,10 +2,12 @@ import type { MoveInfo } from "../common/types.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
 import Bonus, { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
 import DurabilityBonus from "./src/Bonus/DurabilityBonus.ts";
+import HomingMissileBonus from "./src/Bonus/HomingMissileBonus.ts";
 import SpeedBonus from "./src/Bonus/SpeedBonus.ts";
 import { BaseEnemy, SPAWN_RATE } from "./src/Enemy/BaseEnemy.ts";
 import { type EnemyDifficultyType, EnemyFactory } from "./src/Enemy/EnemyFactory.ts";
 import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/Enemy/EnemyShoots.ts";
+import HomingMissile from "./src/Projectile/HomingMissile.ts";
 import Rocket from "./src/Projectile/Rocket.ts";
 import type Tank from "./src/Tank/Tank.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
@@ -14,7 +16,7 @@ const TAUX_BONUS = 0.001;
 const NB_MAX_BONUSES = 3;
 const MAX_NUMBER_ROCKETS = 500;
 
-const AVAILABLE_BONUS_CLASSES = [SpeedBonus, DurabilityBonus];
+const AVAILABLE_BONUS_CLASSES = [SpeedBonus, DurabilityBonus, HomingMissileBonus];
 
 export default class Game {
     tanks: TankPlayer[];
@@ -225,7 +227,13 @@ export default class Game {
     }
 
     private moveRockets(): void {
-        this.rockets.forEach(r => r.move());
+        for (const rocket of this.rockets) {
+            if (rocket instanceof HomingMissile) {
+                const target = rocket.findClosestTarget(this.enemies.filter(e => !e.isBroken));
+                if (target) rocket.steerToward(target);
+            }
+            rocket.move();
+        }
     }
 
     private handlePlayerShoots(): void {
@@ -234,7 +242,7 @@ export default class Game {
             if (!tank) { console.log("tank non trouvé par rapport à moveInfo id"); continue; }
             if (moveInfo.shoot) {
                 const alreadyShooting = this.rockets.some(r => r.sender === tank && Date.now() - r.spawnTime < r.delay);
-                if (!alreadyShooting) this.rockets.push(new Rocket(tank));
+                if (!alreadyShooting) this.rockets.push(this.spawnProjectile(tank));
             }
         }
     }
@@ -244,10 +252,18 @@ export default class Game {
             if (enemy instanceof EnemyShoots) {
                 const now = performance.now();
                 if (now - enemy.lastShootTime >= DELAI_TIR_ENNEMIE) {
-                    this.rockets.push(new Rocket(enemy));
+                    this.rockets.push(this.spawnProjectile(enemy));
                     enemy.lastShootTime = now;
                 }
             }
+        }
+    }
+
+    private spawnProjectile(sender: Tank): Rocket {
+        switch (sender.weaponType) {
+            case "HomingMissile": return new HomingMissile(sender);
+            case "rocket":
+            default:              return new Rocket(sender);
         }
     }
 

@@ -36,18 +36,21 @@ export default class GameView extends View {
 			"Player": new Image(),
 			"Ennemie": new Image(),
 			"Rocket": new Image(),
+			"HomingMissile": new Image(),			
 			"DurabilityBonus": new Image(),
 			"SpeedBonus": new Image(),
+			"HomingMissileBonus": new Image(),			
 			"FastEnemy": new Image(),
 			"ArmoredEnemy": new Image(),
 			"ShootEnemy": new Image(),
-			"HomingMissile": new Image()
 		};
 		this.images["SpeedBonus"].src = '/assets/images/items/wheel.png';
 		this.images["DurabilityBonus"].src = '/assets/images/items/cle.png';
+		this.images["HomingMissileBonus"].src = '/assets/images/items/target.png';
 		this.images["Player"].src = "/assets/images/tanks/tank1.png";
 		this.images["Ennemie"].src = '/assets/images/tanks/tank-ennemie1.png';
 		this.images["Rocket"].src = "/assets/images/items/missile.png";
+		this.images["HomingMissile"].src = "/assets/images/items/missile2.png";
 		this.images["FastEnemy"].src = "/assets/images/tanks/tank-ennemie2.png";
 		this.images["ArmoredEnemy"].src = "/assets/images/tanks/tank-ennemie3.png";
 		this.images["ShootEnemy"].src = "/assets/images/tanks/tank-ennemie3.png";

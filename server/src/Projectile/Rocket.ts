@@ -7,5 +7,4 @@ export default class Rocket extends Projectile {
         super(sender);
         this.entityType = "Rocket";
     }
-
 }
