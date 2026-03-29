@@ -9,7 +9,6 @@ import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/En
 import Rocket from "./src/Projectile/Rocket.ts";
 import type Tank from "./src/Tank/Tank.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
-import VisualEntityTools from "./src/VisualEntityTools.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -204,7 +203,7 @@ export default class Game {
 		if (availableTanks.length === 0) return;
 		
 		for (const enemy of this.enemies) {
-			const closestTank = VisualEntityTools.findClosest(enemy, availableTanks) as Tank;
+			const closestTank = enemy.findClosest(availableTanks) as Tank;
 			enemy.update(deltaTime, closestTank);
 			enemy.setTarget(closestTank);
 		}
