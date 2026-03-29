@@ -16,7 +16,8 @@ export default class GameView extends View {
 	startTime: number;
 	images!: Record<VisualEntityType, HTMLImageElement>;
 	gameEntities: Array<VisualEntity>;
-
+	gameDurability: HTMLElement;
+	currentDurability: number;
 	constructor(element: HTMLElement) {
 		super(element);
 
@@ -24,7 +25,8 @@ export default class GameView extends View {
 		this.gameDefeated = this.element.querySelector<HTMLSpanElement>("#gameDefeated")!;
 		this.gameCanvas = this.element.querySelector<HTMLCanvasElement>('.gameCanvas')!;
 		this.gameContext = this.gameCanvas.getContext('2d')!;
-
+		this.gameDurability = this.element.querySelector<HTMLSpanElement>("#gameDurability")!;
+		this.currentDurability = 0;
 		this.gameCanvas.width = CANVAS_WIDTH;
 		this.gameCanvas.height = CANVAS_HEIGHT;
 
@@ -73,7 +75,22 @@ export default class GameView extends View {
 
 	renderATH(){
 		this.gameTimer.innerText = `temps : ${this.time} s`;
-		this.gameDefeated.innerText = `Vaincus : ${this.nbVaincus} ennemies`;
+		this.gameDefeated.innerText = `	Vaincus : ${this.nbVaincus} ennemies`;
+		if (this.gameDurability.children.length !== this.currentDurability) {
+
+			this.gameDurability.innerHTML = '	durabilité :'; // On vide le conteneur
+
+			// On ajoute autant d'images qu'il y a de points de durabilité
+			for(let i = 0; i < this.currentDurability; i++) {
+				const img = document.createElement('img');
+				img.src = '/assets/image/items/cle.png';
+
+				// Taille de l'icône (ajustez w-6 h-6 avec Tailwind si vous les voulez plus grosses)
+				img.className = 'w-6 h-6 object-contain';
+
+				this.gameDurability.appendChild(img);
+			}
+		}
 	}
 
 	renderCanvas(){
@@ -112,6 +129,9 @@ export default class GameView extends View {
 			} else {
 				this.time = game.gameTime;
 				this.nbVaincus = game.nbVaincus;
+				if (game.tanks && socket.id && game.tanks[socket.id]) {
+					this.currentDurability = game.tanks[socket.id].durability;
+				}
 				this.gameEntities = [
 					...(game.tanks),
 					...(game.enemies),
