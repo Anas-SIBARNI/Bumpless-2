@@ -14,116 +14,109 @@
     <div class="flex justify-between">
       <div class="flex gap-3 px-3 w-fit p-2 border-2 border-game-border cursor-pointer rounded-xl">
         <div class="flex items-center">
-          <h1 class="text-3xl italic text-game-primary font-bold">BUMPLESS 2</h1>
+          <h1 class="text-5xl italic text-game-primary font-bold">BUMPLESS 2</h1>
         </div>
         <div class="flex h-15 ">
           <img src="assets/images/tanks/tank1.png">
         </div>
       </div>
     </div>
-  </div>
+    <div class="grid grid-cols-2 grid-rows-[2fr_1fr] gap-4 my-5 border border-game-border rounded-xl p-5">
 
+      <div
+        class="border-2 border-game-border px-3 py-5 flex-col text-center rounded-lg transition delay-30 duration-150 ease-in-out hover:scale-103">
 
+        <h3 class="text-game-primary text-3xl italic">Solo</h3>
 
-  <div class="grid grid-cols-2 grid-rows-[2fr_1fr] gap-4 my-5 border border-game-border rounded-xl p-5">
-
-    <div
-      class="border-2 border-game-border px-3 py-5 flex-col text-center rounded-lg transition delay-30 duration-150 ease-in-out hover:scale-103">
-
-      <h3 class="text-game-primary text-3xl italic">Solo</h3>
-
-      <div class="border-2 border-game-border rounded-lg my-2 h-60">
-        <!-- image du jeu solo-->
-        <img src="assets/images/screens/solo.png" alt="Image Partie en Solo" class="w-full h-full object-cover">
-      </div>
-
-      <a href="/game"
-        class="jouerSolo inline-block text-game-primary py-2 px-10 border-2 border-game-accent rounded-xl my-2 cursor-pointer">
-        Jouer
-      </a>
-
-    </div>
-
-    <div
-      class="border-2 border-game-border px-3 py-5 flex-col text-center rounded-lg transition delay-30 duration-150 ease-in-out hover:scale-103">
-
-      <h3 class=" text-game-primary text-3xl italic">Multi-Joueur</h3>
-
-      <div class="border-2 border-game-border rounded-lg my-2 h-50 flex items-center justify-center">
-        <!-- image du jeu multi-->
-        <img src="assets/images/screens/multi.png" alt="Image Partie en Solo" class="w-full h-full object-cover">
-
-      </div>
-
-      <div class="flex flex-col gap-2 mt-4">
-        <input id="roomNameInput"
-          class="border-2 border-game-border rounded-xl p-2 text-lg text-game-primary font-bold bg-transparent outline-none text-center placeholder-game-border"
-          placeholder="Nom de la salle..." value="Salle 1" />
-        <button id="btnMultiplayer"
-          class="text-game-primary py-2 px-10 border-2 border-game-accent rounded-xl cursor-pointer hover:bg-game-primary hover:text-white transition-colors font-bold">
-          Créer / Rejoindre
-        </button>
-      </div>
-
-    </div>
-
-    <div
-      class="grid grid-cols-[1fr_1fr_1fr] grid-rows-1 px-3 py-2 gap-3 border-2 border-game-border rounded-xl max-h-45">
-
-      <div class="flex p-2 border-2 border-game-border rounded-lg cursor-pointer justify-center items-center">
-        <img src="assets/images/tanks/tank1.png" class="w-full h-full object-cover">
-      </div>
-
-      <div class="flex p-2 border-2 border-game-border rounded-lg cursor-pointer justify-center items-center">
-        <img src="assets/images/tanks/tank2.png" class="w-full h-full object-cover">
-      </div>
-
-      <div class="flex p-2 border-2 border-game-border rounded-lg cursor-pointer justify-center items-center">
-        <img src="assets/images/tanks/tank3.png" class="w-full h-full object-cover">
-      </div>
-
-
-    </div>
-
-    <div class="px-3 py-2 gap-3 border-2 grid grid-cols-[2fr_1fr] border-game-border rounded-xl max-h-45">
-
-      <!-- <div class="flex flex-col items-center border-2 border-game-border rounded-lg cursor-pointer">
-        <div class="flex items-center border-2 border-game-border rounded-xl p-2">
-          
+        <div class="border-2 border-game-border rounded-lg my-2 h-60">
+          <!-- image du jeu solo-->
+          <img src="assets/images/screens/solo.png" alt="Image Partie en Solo" class="w-full h-full object-cover">
         </div>
-      </div> -->
 
-      <div class="flex flex-col justify-center items-center gap-3">
-        <h1 class="text-3xl text-game-primary underline">Nom d'utilisateur :</h1>
-        <input class="pseudoInput border-2 border-game-border rounded-xl p-2 text-2xl text-game-primary text-center bg-transparent" placeholder="Pseudo..." value="MonPseudo"/>
+        <a href="/game"
+          class="jouerSolo inline-block text-game-primary py-2 px-10 border-2 border-game-accent rounded-xl my-2 cursor-pointer">
+          Jouer
+        </a>
 
       </div>
 
-      <div>
-        <a href="/scores" class="flex flex-col items-center border-2 border-game-border rounded-lg cursor-pointer">
-          <svg fill="#2563eb" width="100px" height="100px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-            <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC"
-              stroke-width="0.096"></g>
-            <g id="SVGRepo_iconCarrier">
-              <path
-                d="M22,7H16.333V4a1,1,0,0,0-1-1H8.667a1,1,0,0,0-1,1v7H2a1,1,0,0,0-1,1v8a1,1,0,0,0,1,1H22a1,1,0,0,0,1-1V8A1,1,0,0,0,22,7ZM7.667,19H3V13H7.667Zm6.666,0H9.667V5h4.666ZM21,19H16.333V9H21Z">
-              </path>
-            </g>
-          </svg>
-          <span class="text-game-primary">Tableau des scores</span>
-        </a>
+      <div
+        class="border-2 border-game-border px-3 py-5 flex-col text-center rounded-lg transition delay-30 duration-150 ease-in-out hover:scale-103">
+
+        <h3 class=" text-game-primary text-3xl italic">Multi-Joueur</h3>
+
+        <div class="border-2 border-game-border rounded-lg my-2 h-50 flex items-center justify-center">
+          <!-- image du jeu multi-->
+          <img src="assets/images/screens/multi.png" alt="Image Partie en Solo" class="w-full h-full object-cover">
+
+        </div>
+
+        <div class="flex flex-col gap-2 mt-4">
+          <input id="roomNameInput"
+            class="border-2 border-game-border rounded-xl p-2 text-lg text-game-primary font-bold bg-transparent outline-none text-center placeholder-game-border"
+            placeholder="Nom de la salle..." value="Salle 1" />
+          <button id="btnMultiplayer"
+            class="text-game-primary py-2 px-10 border-2 border-game-accent rounded-xl cursor-pointer hover:bg-game-primary hover:text-white transition-colors font-bold">
+            Créer / Rejoindre
+          </button>
+        </div>
+
+      </div>
+
+      <div
+        class="grid grid-cols-[1fr_1fr_1fr] grid-rows-1 px-3 py-2 gap-3 border-2 border-game-border rounded-xl max-h-45">
+
+        <div class="flex p-2 border-2 border-game-border rounded-lg cursor-pointer justify-center items-center">
+          <img src="assets/images/tanks/tank1.png" class="w-full h-full object-cover">
+        </div>
+
+        <div class="flex p-2 border-2 border-game-border rounded-lg cursor-pointer justify-center items-center">
+          <img src="assets/images/tanks/tank2.png" class="w-full h-full object-cover">
+        </div>
+
+        <div class="flex p-2 border-2 border-game-border rounded-lg cursor-pointer justify-center items-center">
+          <img src="assets/images/tanks/tank3.png" class="w-full h-full object-cover">
+        </div>
+
+
+      </div>
+
+      <div class="px-3 py-2 gap-3 border-2 grid grid-cols-[2fr_1fr] border-game-border rounded-xl max-h-45">
+
+        <!-- <div class="flex flex-col items-center border-2 border-game-border rounded-lg cursor-pointer">
+          <div class="flex items-center border-2 border-game-border rounded-xl p-2">
+            
+          </div>
+        </div> -->
+
+        <div class="flex flex-col justify-center items-center gap-3">
+          <h1 class="text-3xl text-game-primary underline">Nom d'utilisateur :</h1>
+          <input
+            class="pseudoInput border-2 border-game-border rounded-xl p-2 text-2xl text-game-primary text-center bg-transparent"
+            placeholder="Pseudo..." value="MonPseudo" />
+
+        </div>
+
+        <div>
+          <a href="/scores" class="flex flex-col items-center border-2 border-game-border rounded-lg cursor-pointer">
+            <svg fill="#2563eb" width="100px" height="100px" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+              <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC"
+                stroke-width="0.096"></g>
+              <g id="SVGRepo_iconCarrier">
+                <path
+                  d="M22,7H16.333V4a1,1,0,0,0-1-1H8.667a1,1,0,0,0-1,1v7H2a1,1,0,0,0-1,1v8a1,1,0,0,0,1,1H22a1,1,0,0,0,1-1V8A1,1,0,0,0,22,7ZM7.667,19H3V13H7.667Zm6.666,0H9.667V5h4.666ZM21,19H16.333V9H21Z">
+                </path>
+              </g>
+            </svg>
+            <span class="text-game-primary">Tableau des scores</span>
+          </a>
+        </div>
+
       </div>
 
     </div>
 
-  </div>
-  <div class="text-center">
-    <a href="/credits" class="text-game-stitle underline text-sm">Crédits</a>
-  </div>
-  </div>
-  <div class="scores view flex flex-col gap-5 justify-center items-center mt-7">
-    <h1 class="text-4xl text-game-primary">Tableau des scores</h1>
 
     <div class="p-4 bg-game-dark rounded-lg">
       <table class="border-separate border-spacing-y-2 text-center text-game-stitle">
@@ -142,6 +135,9 @@
       </table>
     </div>
   </div>
+
+
+
   <div class="game view inset-0 flex flex-col gap-3 justify-center">
     <h1 class="text-5xl text-game-accent font-bold underline self-center">BUMPLESS 2</h1>
     <div class="flex gap-8 justify-center">
