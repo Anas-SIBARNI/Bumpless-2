@@ -50,7 +50,7 @@ export abstract class VisualEntity {
         return a.isColliding(b.getHitbox());
     }
 
-    static findCollisions(entity: VisualEntity, targets: VisualEntity[]): VisualEntity[] {
-        return targets.filter(target => entity.isColliding(target.getHitbox()));
+    findCollisions<T extends VisualEntity>(targets: T[]): T[] {
+        return targets.filter(target => this.isColliding(target.getHitbox()));
     }
 }

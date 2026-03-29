@@ -1,16 +1,15 @@
-import { BaseEnemy, SPAWN_RATE } from "./src/Enemy/BaseEnemy.ts";
-import type Bonus from "./src/Bonus/Bonus.ts";
-import Rocket from "./src/Projectile/Rocket.ts";
-import type { MoveInfo, Hitbox } from "../common/types.ts";
+import type { MoveInfo } from "../common/types.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
-import SpeedBonus from "./src/Bonus/SpeedBonus.ts";
+import Bonus, { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
 import DurabilityBonus from "./src/Bonus/DurabilityBonus.ts";
+import SpeedBonus from "./src/Bonus/SpeedBonus.ts";
+import { BaseEnemy, SPAWN_RATE } from "./src/Enemy/BaseEnemy.ts";
+import { type EnemyDifficultyType, EnemyFactory } from "./src/Enemy/EnemyFactory.ts";
 import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/Enemy/EnemyShoots.ts";
-import { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
-import TankPlayer from "./src/Tank/TankPlayer.ts";
-import {type EnemyDifficultyType, EnemyFactory} from "./src/Enemy/EnemyFactory.ts";
-import VisualEntityTools from "./src/VisualEntityTools.ts";
+import Rocket from "./src/Projectile/Rocket.ts";
 import type Tank from "./src/Tank/Tank.ts";
+import TankPlayer from "./src/Tank/TankPlayer.ts";
+import VisualEntityTools from "./src/VisualEntityTools.ts";
 
 const TAUX_BONUS = 0.01;
 const NB_MAX_BONUSES = 5; // nb max de bonus en simultané
@@ -90,38 +89,24 @@ export default class Game {
 	update() {
 		// Fin
 		if (this.isGameOver) return;
-
 		// Timer
 		const currentTime = performance.now();
 		const deltaTime = (currentTime - this.lastTime) / 1000;
 		this.lastTime = currentTime;
 		this.gameTime = Math.round((currentTime - this.startTime)/1000);
-
-		// Tanks (Joueurs)
 		this.moveTanks();
-		
-		// Ennemies
 		this.dynamicSpawnRate()
 		this.setEachEnemyTarget(deltaTime);
 		this.deleteEnemy();
-
-		// Collisions
 		this.checkCollisions();
-
-		// Bonus
 		this.manageNewBonus();
-
-		// Rockets
 		this.manageRockets();
-		
-		// Score
 		this.computeScore();
 	}
 
 	moveTank(tank: TankPlayer, direction: MoveInfo) {
 		if (direction.mouseX == null) { tank.moveTankKeyboard(direction); }
 		else { tank.moveTankMouse(direction); }
-		if (direction.shoot) { new Rocket(tank); }
 	}
 
 	moveTanks(){		
@@ -136,7 +121,7 @@ export default class Game {
 
 	checkCollisions() {
 		for (const [id, tank] of this.tanks.entries()) {
-			this.checkCollisionsEnemies(id, tank.getHitbox());
+			this.checkCollisionsEnemies(id, tank);
 
 			// on ne vérifie les bonus QUE si le tank est toujours en vie
 			if (this.tanks.has(id)) {
@@ -147,59 +132,67 @@ export default class Game {
 		this.checkCollisionsRocket();
     }
 	
-	checkCollisionsEnemies(tankId: string, tankHitbox: Hitbox): void {
-		// 1. On récupère le tank à jour depuis la Map
-		const tank = this.tanks.get(tankId);
+	checkCollisionsEnemies(tankId: string, tank: TankPlayer): void {
+		if (!this.tanks.has(tankId)) return;
 
-		// S'il n'existe pas (ou plus), on arrête tout de suite
-		if (!tank) return;
+		const activeEnemies = this.enemies.filter(e => !e.isBroken);
+		const hit = tank.findCollisions(activeEnemies);
 
-		for (const enemy of this.enemies.filter(e => !e.isBroken)) {
-			if (enemy.isColliding(tankHitbox)) {
-				enemy.break();
-				tank.takeDamage(enemy.contactDamage);
+		for (const enemy of hit) {
+			enemy.break();
+			tank.takeDamage(enemy.contactDamage);
 
-				if (tank.durability <= 0) {
-					this.removePlayer(tankId);
-
-					// 2. TRÈS IMPORTANT : On sort de la boucle des ennemis !
-					// Le tank est détruit, il ne peut plus subir d'autres collisions cette frame-ci.
-					break;
-				}
+			if (tank.durability <= 0) {
+				this.removePlayer(tankId);
+				break;
 			}
 		}
 	}
 
 
-	checkCollisionsBonus(tank: TankPlayer) {
-		for (const bonus of this.bonuses) {
-			if (tank.isColliding(bonus.getHitbox())) {
-				bonus.applyEffect(tank); 
-				this.bonuses = this.bonuses.filter(b => b !== bonus);
-			}
+	checkCollisionsBonus(tank: TankPlayer): void {
+		const hit = tank.findCollisions(this.bonuses);
+
+		for (const bonus of hit) {
+			bonus.applyEffect(tank);
+			this.bonuses = this.bonuses.filter(b => b !== bonus);
 		}
 	}
 
 	checkCollisionsRocket(): void {
-		for (const rocket of this.rockets) {
-			if(rocket.sender instanceof TankPlayer){
-				for (const enemy of this.enemies.filter(e => !e.isBroken)) {
-					if (rocket.isColliding(enemy.getHitbox())) {
-						enemy.break();
-						this.nbVaincus++
-						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
-					}
-				}
-			} else { //sender tank ennemie
-				for (const [, tank] of this.tanks.entries()) {
-					if(tank.isColliding(rocket.getHitbox())){
-						tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
-						this.rockets = this.rockets.filter(rocketFilter => rocketFilter !== rocket);
-					}
-				}
-			
+		for (const rocket of [...this.rockets]) { // copie pour éviter mutation pendant iteration
+			let hit;
+			if (rocket.sender instanceof TankPlayer) {
+				hit = this.breakEnemiesOnHit(rocket);
+			} else {
+				hit = this.damageTanksOnHit(rocket);
+			}
+			if (hit) {
+				this.rockets = this.rockets.filter(r => r !== rocket);
 			}
 		}
+	}
+
+	breakEnemiesOnHit(rocket: Rocket): boolean {
+		const hit = rocket.findCollisions(this.enemies.filter(e => !e.isBroken));
+		if (hit.length === 0) return false;
+
+		for (const enemy of hit) {
+			enemy.break();
+			this.nbVaincus++;
+		}
+		return true;
+	}
+
+	damageTanksOnHit(rocket: Rocket): boolean {
+		const tanks = Array.from(this.tanks.values());
+		const hit = rocket.findCollisions(tanks);
+		if (hit.length === 0) return false;
+
+		for (const tank of hit) {
+			tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
+		}
+		return true;
 	}
 
 	dynamicSpawnRate(){
