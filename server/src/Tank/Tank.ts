@@ -1,4 +1,4 @@
-import type { MoveInfo } from "../../../common/types.ts";
+import type { MoveInfo, WeaponType } from "../../../common/types.ts";
 import { VisualEntity } from "../../../common/VisualEntity.ts";
 
 export const MAX_DURABILITY = 20;
@@ -12,13 +12,11 @@ const DEFAULT_SIZE_TANK = 110;
 export default class Tank extends VisualEntity{
 
     static TANKS: Tank[] = new Array<Tank>();
-
     durability: number;
     speed: number;
     rotation_speed: number;
-
     lastMoveInfo: MoveInfo;
-
+    weaponType: WeaponType = "Rocket";
 
     constructor(initial_x: number, initial_y: number) {
         super(initial_x, initial_y);

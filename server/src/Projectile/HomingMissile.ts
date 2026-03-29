@@ -1,26 +1,19 @@
 import Tank from "../Tank/Tank.ts";
-import VisualEntityTools from "../VisualEntityTools.ts";
 import Projectile from "./Projectile.ts";
 
 export default class HomingMissile extends Projectile {
 
-    steeringFactor:number = 0.05; 
+    steeringFactor: number = 0.05;
 
     constructor(sender: Tank) {
         super(sender);
         this.entityType = "HomingMissile";
-    }
-
-    distanceVec(target : Tank) : [number, number]{  
-        return VisualEntityTools.directionTo(this, target);
-    }
-
-    distance(target : Tank) : number{
-        return VisualEntityTools.distance(this, target);
+        this.delay = 100;
+        this.speed = 40;
     }
 
     computeVec(target: Tank): [number, number] {
-        return VisualEntityTools.normalizedDirectionTo(this, target);
+        return this.normalizedDirectionTo(target);
     }
 
     steerToward(target: Tank): void {
@@ -29,7 +22,7 @@ export default class HomingMissile extends Projectile {
         this.vector[1] += (targetVec[1] - this.vector[1]) * this.steeringFactor;
     }
 
-    findClosestTarget(targets: Array<Tank>): Tank | null {
-        return VisualEntityTools.findClosest(this, targets) as Tank | null;
+    findClosestTarget(targets: Tank[]): Tank | null {
+        return this.findClosest(targets);
     }
 }
