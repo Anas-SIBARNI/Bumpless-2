@@ -45,4 +45,12 @@ export abstract class VisualEntity {
             hitbox.maxY > other.minY
         );
     }
+
+    static collides(a: VisualEntity, b: VisualEntity): boolean {
+        return a.isColliding(b.getHitbox());
+    }
+
+    static findCollisions(entity: VisualEntity, targets: VisualEntity[]): VisualEntity[] {
+        return targets.filter(target => entity.isColliding(target.getHitbox()));
+    }
 }
