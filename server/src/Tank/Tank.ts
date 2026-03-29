@@ -16,7 +16,7 @@ export default class Tank extends VisualEntity{
     speed: number;
     rotation_speed: number;
     lastMoveInfo: MoveInfo;
-    weaponType: WeaponType = "rocket";
+    weaponType: WeaponType = "Rocket";
 
     constructor(initial_x: number, initial_y: number) {
         super(initial_x, initial_y);

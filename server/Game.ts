@@ -3,20 +3,22 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
 import Bonus, { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
 import DurabilityBonus from "./src/Bonus/DurabilityBonus.ts";
 import HomingMissileBonus from "./src/Bonus/HomingMissileBonus.ts";
+import LaserBonus from "./src/Bonus/LaserBonus.ts";
 import SpeedBonus from "./src/Bonus/SpeedBonus.ts";
 import { BaseEnemy, SPAWN_RATE } from "./src/Enemy/BaseEnemy.ts";
 import { type EnemyDifficultyType, EnemyFactory } from "./src/Enemy/EnemyFactory.ts";
 import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/Enemy/EnemyShoots.ts";
 import HomingMissile from "./src/Projectile/HomingMissile.ts";
+import Laser from "./src/Projectile/Laser.ts";
 import Rocket from "./src/Projectile/Rocket.ts";
 import type Tank from "./src/Tank/Tank.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
 
-const TAUX_BONUS = 0.001;
-const NB_MAX_BONUSES = 3;
+const TAUX_BONUS = 0.1;
+const NB_MAX_BONUSES = 30;
 const MAX_NUMBER_ROCKETS = 500;
 
-const AVAILABLE_BONUS_CLASSES = [SpeedBonus, DurabilityBonus, HomingMissileBonus];
+const AVAILABLE_BONUS_CLASSES = [SpeedBonus, DurabilityBonus, HomingMissileBonus, LaserBonus];
 
 export default class Game {
     tanks: TankPlayer[];
@@ -262,7 +264,8 @@ export default class Game {
     private spawnProjectile(sender: Tank): Rocket {
         switch (sender.weaponType) {
             case "HomingMissile": return new HomingMissile(sender);
-            case "rocket":
+            case "Laser": return new Laser(sender);
+            case "Rocket":
             default:              return new Rocket(sender);
         }
     }

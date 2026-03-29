@@ -2,7 +2,7 @@ import type View from "../client/src/views/View";
 
 export type BonusType = "speed" | "durability";
 
-export type VisualEntityType = "Player" | "Ennemie" | "Rocket" | "HomingMissile" | "DurabilityBonus" | "HomingMissileBonus" | "SpeedBonus" | "ArmoredEnemy" | "FastEnemy" | "ShootEnemy";
+export type VisualEntityType = "Player" | "Ennemie" | "Rocket" | "Laser" | "HomingMissile" | "LaserBonus" | "DurabilityBonus" | "HomingMissileBonus" | "SpeedBonus" | "ArmoredEnemy" | "FastEnemy" | "ShootEnemy";
 
 export interface Route {
     path: string;
@@ -10,7 +10,7 @@ export interface Route {
     title: string
 }
 
-export type WeaponType = "rocket" | "HomingMissile" | "laser";
+export type WeaponType = "Rocket" | "HomingMissile" | "Laser";
 
 export interface MoveInfo {
     rotateRight: boolean,

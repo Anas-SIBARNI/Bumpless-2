@@ -8,6 +8,8 @@ export default class HomingMissile extends Projectile {
     constructor(sender: Tank) {
         super(sender);
         this.entityType = "HomingMissile";
+        this.delay = 100;
+        this.speed = 40;
     }
 
     computeVec(target: Tank): [number, number] {
