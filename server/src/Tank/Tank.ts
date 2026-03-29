@@ -1,7 +1,7 @@
 import type { MoveInfo } from "../../../common/types.ts";
 import { VisualEntity } from "../../../common/VisualEntity.ts";
 
-const MAX_DURABILITY = 20;
+export const MAX_DURABILITY = 20;
 
 const MIN_SPEED = 7;
 
