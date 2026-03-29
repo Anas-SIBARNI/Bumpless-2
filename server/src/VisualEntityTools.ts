@@ -8,19 +8,18 @@ export default class VisualEntityTools {
         return [dx, dy];
     }
 
-    static distance(a: VisualEntity, b: VisualEntity): number {
-        const d = VisualEntityTools.directionTo(a, b);
-        return Math.sqrt(d[0] * d[0] + d[1] * d[1]);
-    }
-
     static distanceSquared(a: VisualEntity, b: VisualEntity): number {
         const d = VisualEntityTools.directionTo(a, b);
-        return d[0] * d[0] + d[1] * d[1];
+        return d[0] * d[0] + d[1] * d[1];  // ✅ défini UNE seule fois
+    }
+
+    static distance(a: VisualEntity, b: VisualEntity): number {
+        return Math.sqrt(VisualEntityTools.distanceSquared(a, b));
     }
 
     static normalizedDirectionTo(from: VisualEntity, to: VisualEntity): [number, number] {
         const d = VisualEntityTools.directionTo(from, to);
-        const length = Math.sqrt(d[0] * d[0] + d[1] * d[1]);
+        const length = VisualEntityTools.distance(from, to);
         return [d[0] / length, d[1] / length];
     }
 
