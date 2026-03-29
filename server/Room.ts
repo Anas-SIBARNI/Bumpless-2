@@ -58,7 +58,7 @@ export default class Room {
 
         // 2. On crée un objet "propre" contenant toutes les données nécessaires
         const gamePayload = {
-            tanks: Array.from(this.game.tanks.values()),
+            tanks: this.game.tanks,
             enemies: this.game.enemies,
             currentRockets: this.game.rockets,
             bonuses: this.game.bonuses,
@@ -66,7 +66,6 @@ export default class Room {
             nbVaincus: this.game.nbVaincus,
             isGameOver: this.game.isGameOver
         };
-        console.log(gamePayload.tanks);
         this.io.to(this.id).emit("gameUpdate", gamePayload);
 
         if (this.game.isGameOver) {

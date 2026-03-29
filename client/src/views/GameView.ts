@@ -130,8 +130,13 @@ export default class GameView extends View {
 			} else {
 				this.time = game.gameTime;
 				this.nbVaincus = game.nbVaincus;
-				if (game.tanks && socket.id && game.tanks[socket.id]) {
-					this.currentDurability = game.tanks[socket.id].durability;
+				 // --- CORRECTION : Recherche de la durabilité dans le tableau ---
+				if (game.tanks && socket.id) {
+					// On cherche le tank dont l'id correspond à notre socket
+					const monTank = game.tanks.find((t: any) => t.id === socket.id);
+					if (monTank) {
+						this.currentDurability = monTank.durability;
+					}
 				}
 				this.gameEntities = [
 					...(game.tanks),
@@ -139,7 +144,7 @@ export default class GameView extends View {
 					...(game.currentRockets),
 					...(game.bonuses),
 				];
-				console.log("entityTypes reçus :", this.gameEntities.map(e => e.entityType));
+
 
 				this.draw();
 			}
