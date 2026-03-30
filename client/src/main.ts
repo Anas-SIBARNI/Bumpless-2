@@ -7,6 +7,14 @@ import RejouerView from './views/RejouerView.ts';
 import GameView from './views/GameView.ts';
 import { io } from 'socket.io-client';
 
+
+
+export let srcTankPlayer = "/assets/images/tanks/tank1.png";
+const divTank1 = document.querySelector<HTMLDivElement>("div#tank1")!;
+const divTank2 = document.querySelector<HTMLDivElement>("div#tank2")!;
+const divTank3 = document.querySelector<HTMLDivElement>("div#tank3")!;
+
+
 export const socket = io(window.location.hostname + ':8000');
 const homeView = new HomeView(document.querySelector(".view.accueil")!);
 const scoresView = new ScoresView(document.querySelector(".view.scores")!);
@@ -66,3 +74,17 @@ btnMultiplayer.addEventListener('click', () => {
 		alert("Veuillez entrer un pseudo et un nom de salle !");
 	}
 })
+
+divTank1.addEventListener('click', () => {
+	srcTankPlayer = "/assets/images/tanks/tank1.png";
+	gameView.images["Player"].src = srcTankPlayer;
+});
+divTank2.addEventListener('click', () => {
+	srcTankPlayer = "/assets/images/tanks/tank2.png";
+	gameView.images["Player"].src = srcTankPlayer;
+
+});
+divTank3.addEventListener('click', () => {
+	srcTankPlayer = "/assets/images/tanks/tank3.png";
+	gameView.images["Player"].src = srcTankPlayer;
+});

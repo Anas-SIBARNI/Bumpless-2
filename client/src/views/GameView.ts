@@ -1,5 +1,5 @@
 import View from './View.ts';
-import { socket } from '../main.ts';
+import { socket, srcTankPlayer } from '../main.ts';
 import { initInputs } from "../input.ts";
 import {CANVAS_HEIGHT, CANVAS_WIDTH} from "../../../common/variables.ts";
 import { VisualEntity } from "../../../common/VisualEntity.ts";
@@ -50,7 +50,7 @@ export default class GameView extends View {
 		this.images["DurabilityBonus"].src = '/assets/images/items/cle.png';
 		this.images["HomingMissileBonus"].src = '/assets/images/items/target.png';
 		this.images["LaserBonus"].src = '/assets/images/items/laser.png';
-		this.images["Player"].src = "/assets/images/tanks/tank1.png";
+		this.images["Player"].src = srcTankPlayer;
 		this.images["Ennemie"].src = '/assets/images/tanks/tank-ennemie1.png';
 		this.images["Rocket"].src = "/assets/images/items/missile.png";
 		this.images["HomingMissile"].src = "/assets/images/items/missile2.png";
