@@ -1,6 +1,6 @@
 import Tank from "../Tank/Tank.ts";
 
-export const SPAWN_RATE = 3;
+export const SPAWN_RATE = 2000;
 
 export abstract class BaseEnemy extends Tank{
     public id: string;
