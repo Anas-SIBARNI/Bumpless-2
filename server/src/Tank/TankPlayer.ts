@@ -1,6 +1,7 @@
 import Tank, { ROTATION_SPEED } from "../Tank/Tank.ts";
 import type { MoveInfo } from "../../../common/types.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../../common/variables.ts";
+import Player, { type PlayerData } from "../Players.ts";
 
 const MAX_SPEED = 20;
 const DECELERATION = 0.25;
@@ -10,12 +11,17 @@ export default class TankPlayer extends Tank {
     id: string;
     initial_x:number;
     initial_y:number;
-    constructor(initial_x: number, initial_y: number,id:string) {
+    playerData: PlayerData = {name: "UNKNOWN", vaincus: 0, Date: new Date(), time: 0};
+
+    constructor(initial_x: number, initial_y: number, id:string, username: string) {
         super(initial_x, initial_y);
         this.initial_x = initial_x;
         this.initial_y = initial_y;
         this.entityType = "Player";
         this.id = id;
+        this.playerData.name = username;
+
+        Player.players.push(this.playerData);
     }
 
     accelerate() {
@@ -100,5 +106,13 @@ export default class TankPlayer extends Tank {
         super.takeDamage(damage);
         this.position[0] = this.initial_x;
         this.position[1] = this.initial_y;
+    }
+    
+    addVaincus() {
+        this.playerData.vaincus++;
+    }
+
+    setTime() {
+        this.playerData.time = Math.round((Date.now() - this.playerData.Date.getTime()));
     }
 }
