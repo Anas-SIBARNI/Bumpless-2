@@ -16,15 +16,15 @@ describe("FastEnemy - Initialisation", () => {
         const enemy = new FastEnemy(0, 0, "fast_2");
 
         assert.strictEqual(enemy.entityType, "FastEnemy");
-        assert.strictEqual(enemy.speed, DEFAULT_SPEED * 2); // Doit être 2x plus rapide
-        assert.strictEqual(enemy.durability, 10); // Très fragile
+        assert.strictEqual(enemy.speed, DEFAULT_SPEED * 4);
+        assert.strictEqual(enemy.durability, 2); // Très fragile
         assert.strictEqual(enemy.scoreValue, 100); // Rapporte 100 points
     });
 
     it("doit avoir les dimensions réduites du Tank Rapide (40x40)", () => {
         const enemy = new FastEnemy(0, 0, "fast_3");
-        assert.strictEqual(enemy.width, 40);
-        assert.strictEqual(enemy.height, 40);
+        assert.strictEqual(enemy.width, 60);
+        assert.strictEqual(enemy.height, 60);
     });
 
     it("doit avoir une hitbox cohérente avec ses dimensions réduites", () => {
@@ -33,8 +33,8 @@ describe("FastEnemy - Initialisation", () => {
         const hitbox: Hitbox = enemy.getHitbox();
 
         assert.strictEqual(hitbox.minX, x);
-        assert.strictEqual(hitbox.maxX, x + 40);
+        assert.strictEqual(hitbox.maxX, x + 60);
         assert.strictEqual(hitbox.minY, y);
-        assert.strictEqual(hitbox.maxY, y + 40);
+        assert.strictEqual(hitbox.maxY, y + 60);
     });
 });

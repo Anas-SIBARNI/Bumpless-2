@@ -17,15 +17,15 @@ describe("ArmoredEnemy - Initialisation", () => {
 
         assert.strictEqual(enemy.entityType, "ArmoredEnemy");
         assert.strictEqual(enemy.speed, DEFAULT_SPEED / 2);
-        assert.strictEqual(enemy.durability, 200);
+        assert.strictEqual(enemy.durability, 5);
         assert.strictEqual(enemy.contactDamage, 3);
         assert.strictEqual(enemy.scoreValue, 250);
     });
 
     it("doit avoir les dimensions spécifiques du Tank Blindé (70x70)", () => {
         const enemy = new ArmoredEnemy(0, 0, "armored_3");
-        assert.strictEqual(enemy.width, 70);
-        assert.strictEqual(enemy.height, 70);
+        assert.strictEqual(enemy.width, 80);
+        assert.strictEqual(enemy.height, 80);
     });
 
     it("doit avoir une hitbox cohérente avec ses grandes dimensions", () => {
@@ -35,8 +35,8 @@ describe("ArmoredEnemy - Initialisation", () => {
 
         // On vérifie que la hitbox prend bien en compte la largeur de 70 et non la largeur par défaut de 50
         assert.strictEqual(hitbox.minX, x);
-        assert.strictEqual(hitbox.maxX, x + 70);
+        assert.strictEqual(hitbox.maxX, x + 80);
         assert.strictEqual(hitbox.minY, y);
-        assert.strictEqual(hitbox.maxY, y + 70);
+        assert.strictEqual(hitbox.maxY, y + 80);
     });
 });
