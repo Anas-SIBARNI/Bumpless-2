@@ -2,6 +2,7 @@ import http from 'http';
 import { Server as IOServer } from 'socket.io';
 import { env } from 'node:process';
 import Room from './Room.ts';
+import Player from './src/Players.ts';
 
 const port = 8000;
 
@@ -69,6 +70,11 @@ io.on('connection', socket => {
                 room.handleInput(socket.id, moveInfo);
             }
         }
+    });
+
+    socket.on('getLeaderboard', () => {
+        const leaderboard = Player.getLeaderboard();
+        socket.emit('leaderboard', leaderboard);
     });
 
     socket.on('disconnect', () => {
