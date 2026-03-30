@@ -10,9 +10,25 @@ Membres de l'équipe :
 
 Stack Technique : HTML, CSS, TypeScript, JavaScript, **Tailwind CSS**
 
+ ## Diagramme de Sequence
 
-Des missiles guide ? Attend Vraiment ? OUi!
-l'implementation donc je suis tres satisfait, est le fait d'avoir des missile guider, cela rend le jeux tres dynamique. En Technique, l'implementation est tres interessant car elle est nous pousse a recherche comment optimiser les vecteru claculer et comprendre comment ca marche tout ca.
+ ![Diagramme de sequence](./maquette/Diagramme-Sequence-JSAE.png)
 
-la structure VisualEntity, permet de gere front et back de manier fluid et efficace via socket.io, chaque objet a afficher est UN VisualEntity, qui permet de lui associer une taille une position et un type( donc une image ) tout en respectant les contraintes Solide
-Au dela de visualEntity, au cours du developement on s'est rendue compte assez taut que la structure de notre jeux etait trop contraignante et que des refactorisation etait necessaire. En se posant les bonne question et en utlisant les outils orentie objet, abstarct heritage encapsulation..
+
+## Nos Difficulté 
+
+Nous avons été confronté de nombreuse fois au fait que notre code était de moins en moins propre et apte à évoluer pour pallier à ce problème nous avons fait des refactor et remise au propre frequent afin de garder un projet maintenable notamment au début nous n'etions qu'en architecture client . Pour eviter de nombreux problèmes nous sommes rapidement passé en architercure client/serveur et aux websocket avec socket.io 
+
+## Ameliorations/achevèment
+
+Dans ce projet la principale fonctionnalité que nous n'avons pas eu le temps d'ajouté est le choix de la difficulté dans la page d'acceuil nous aurions pu aussi permettre une jouabilité mobile au gyrscope avec ine interface qui s'adapte
+
+Des missiles guidés ? Attends, vraiment ? Oui !
+
+Les implémentations dont nous sommes très satisfaits :
+
+Le fait d'avoir des missiles guidés rend le jeu très dynamique. D'un point de vue technique, l'implémentation est très intéressante car elle nous pousse à chercher comment optimiser les vecteurs calculés et à comprendre le fonctionnement des directions en temps réel.
+
+La structure VisualEntity permet de gérer le front-end et le back-end de manière fluide et efficace via Socket.io. Chaque objet à afficher est une VisualEntity, ce qui permet de lui associer une taille, une position et un type (donc une image), tout en respectant les principes SOLID.
+
+Au-delà de VisualEntity, au cours du développement nous nous sommes rendus compte assez tôt que la structure de notre jeu était trop contraignante et que des refactorisations étaient nécessaires. En nous posant les bonnes questions et en utilisant les outils de la programmation orientée objet — abstraction, héritage, encapsulation — nous avons pu rendre le projet plus maintenable et extensible.

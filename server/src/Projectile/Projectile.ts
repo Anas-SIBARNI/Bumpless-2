@@ -7,7 +7,7 @@ export default class Projectile extends VisualEntity {
 
     spawnTime: number;
     liveTime: number = 5000;
-    delay: number = 60;
+    delay: number = 2000;
 
     speed: number = 25;
     size: number = 40; 

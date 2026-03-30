@@ -5,7 +5,7 @@ export class FastEnemy extends EnemyMove {
         super(initial_x, initial_y, id);
 
         this.entityType = "FastEnemy";
-        this.speed = DEFAULT_SPEED *2;
+        this.speed = DEFAULT_SPEED *4;
         this.durability = 2;
         this.scoreValue = 100;
 

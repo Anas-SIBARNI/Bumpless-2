@@ -16,9 +16,9 @@ import Rocket from "./src/Projectile/Rocket.ts";
 import Tank from "./src/Tank/Tank.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
 
-const TAUX_BONUS = 0.1;
-const NB_MAX_BONUSES = 30;
-const MAX_NUMBER_PROJECTILES = 500;
+const TAUX_BONUS = 0.001;
+const NB_MAX_BONUSES =5;
+const MAX_NUMBER_PROJECTILES = 1500;
 
 const AVAILABLE_BONUS_CLASSES = [SpeedBonus, DurabilityBonus, HomingMissileBonus, LaserBonus];
 
@@ -153,7 +153,7 @@ export default class Game {
         if (hit.length === 0) return false;
 
         for (const enemy of hit) {
-            enemy.break();
+            enemy.takeDamage(1);
             this.nbVaincus++;
             if (projectile.sender instanceof TankPlayer) {
                 projectile.sender.addVaincus();
@@ -217,18 +217,23 @@ export default class Game {
 
     private selectEnemyType(): EnemyDifficultyType {
         const roll = Math.random();
-        if (this.gameTime >= 30) {
+        if (this.gameTime >= 90) {
+            if (roll < 0.30) return "shoot";
+            if (roll < 0.60) return "armored";
+            return "fast";
+        }
+        if (this.gameTime >= 60) {
             if (roll < 0.20) return "shoot";
             if (roll < 0.40) return "armored";
             if (roll < 0.70) return "fast";
             return "basic";
         }
-        if (this.gameTime >= 20) {
+        if (this.gameTime >= 40) {
             if (roll < 0.20) return "armored";
             if (roll < 0.50) return "fast";
             return "basic";
         }
-        if (this.gameTime >= 10) return roll < 0.30 ? "fast" : "basic";
+        if (this.gameTime >= 20) return roll < 0.30 ? "fast" : "basic";
         return "basic";
     }
 
