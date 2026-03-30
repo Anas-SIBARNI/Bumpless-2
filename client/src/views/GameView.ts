@@ -81,7 +81,7 @@ export default class GameView extends View {
 	}
 
 	renderATH(){
-		this.gameTimer.innerText = `Timer : ${this.time} s`;
+		this.gameTimer.innerText = `Timer : ${this.time} ms`;
 		this.gameDefeated.innerText = `Cible détruites : ${this.nbVaincus}`;
 		if (this.gameDurability.children.length !== this.currentDurability) {
 
@@ -147,7 +147,7 @@ export default class GameView extends View {
 				this.gameEntities = [
 					...(game.tanks),
 					...(game.enemies),
-					...(game.currentRockets),
+					...(game.currentProjectiles),
 					...(game.bonuses),
 				];
 
