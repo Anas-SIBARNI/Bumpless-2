@@ -61,7 +61,7 @@ export default class Room {
         const gamePayload = {
             tanks: this.game.tanks,
             enemies: this.game.enemies,
-            currentRockets: this.game.rockets,
+            currentProjectiles: this.game.projectiles,
             bonuses: this.game.bonuses,
             gameTime: this.game.gameTime,
             nbVaincus: this.game.nbVaincus,

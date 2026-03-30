@@ -11,13 +11,14 @@ import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/En
 import Player, { type PlayerData } from "./src/Players.ts";
 import HomingMissile from "./src/Projectile/HomingMissile.ts";
 import Laser from "./src/Projectile/Laser.ts";
+import type Projectile from "./src/Projectile/Projectile.ts";
 import Rocket from "./src/Projectile/Rocket.ts";
-import type Tank from "./src/Tank/Tank.ts";
+import Tank from "./src/Tank/Tank.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
 
 const TAUX_BONUS = 0.1;
 const NB_MAX_BONUSES = 30;
-const MAX_NUMBER_ROCKETS = 500;
+const MAX_NUMBER_PROJECTILES = 500;
 
 const AVAILABLE_BONUS_CLASSES = [SpeedBonus, DurabilityBonus, HomingMissileBonus, LaserBonus];
 
@@ -35,7 +36,7 @@ export default class Game {
     gameTime: number;
     score: number;
     nbVaincus: number;
-    rockets: Array<Rocket>;
+    projectiles: Array<Projectile>;
 
     constructor() {
         this.tanks = [];
@@ -46,7 +47,7 @@ export default class Game {
         this.enemyIdCounter = 0;
         this.enemies = [];
         this.bonuses = [];
-        this.rockets = [];
+        this.projectiles = [];
         this.gameTime = 0;
         this.score = 0;
         this.nbVaincus = 0;
@@ -61,7 +62,7 @@ export default class Game {
         this.deleteEnemy();
         this.checkCollisions();
         this.manageNewBonus();
-        this.manageRockets();
+        this.manageProjectiles();
         this.computeScore();
     }
 
@@ -86,7 +87,7 @@ export default class Game {
             rotateRight: false, rotateLeft: false, moveForward: false,
             moveBack: false, shoot: false, mouseX: undefined, mouseY: undefined
         });
-        this.rockets = [];
+        this.projectiles = [];
     }
 
     removePlayer(id: string) {
@@ -113,7 +114,7 @@ export default class Game {
                 this.checkCollisionsBonus(tank);
             }
         }
-        this.checkCollisionsRocket();
+        this.checkCollisionsProjectile();
     }
 
     checkCollisionsEnemies(tankId: string, tank: TankPlayer): void {
@@ -127,6 +128,8 @@ export default class Game {
                 this.removePlayer(tankId);
                 break;
             }
+            tank.position[0] = tank.initial_x;
+            tank.position[1] = tank.initial_y;
         }
     }
 
@@ -136,33 +139,39 @@ export default class Game {
         this.bonuses = this.bonuses.filter(b => !hit.includes(b));
     }
 
-    checkCollisionsRocket(): void {
-        for (const rocket of [...this.rockets]) {
+    checkCollisionsProjectile(): void {
+        for (const rocket of [...this.projectiles]) {
             const hit = rocket.sender instanceof TankPlayer
                 ? this.breakEnemiesOnHit(rocket)
                 : this.damageTanksOnHit(rocket);
-            if (hit) this.rockets = this.rockets.filter(r => r !== rocket);
+            if (hit) this.projectiles = this.projectiles.filter(r => r !== rocket);
         }
     }
 
-    breakEnemiesOnHit(rocket: Rocket): boolean {
-        const hit = rocket.findCollisions(this.enemies.filter(e => !e.isBroken));
+    breakEnemiesOnHit(projectile: Projectile): boolean {
+        const hit = projectile.findCollisions(this.enemies.filter(e => !e.isBroken));
         if (hit.length === 0) return false;
 
         for (const enemy of hit) {
             enemy.break();
             this.nbVaincus++;
-            if (rocket.sender instanceof TankPlayer) {
-                rocket.sender.addVaincus();
+            if (projectile.sender instanceof TankPlayer) {
+                projectile.sender.addVaincus();
             }
         }
         return true;
     }
 
-    damageTanksOnHit(rocket: Rocket): boolean {
-        const hit = rocket.findCollisions(this.tanks);
+    damageTanksOnHit(projectile: Projectile): boolean {
+        const hit = projectile.findCollisions(this.tanks);
         if (hit.length === 0) return false;
-        for (const tank of hit) tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
+        for (const tank of hit){
+            tank.takeDamage(DEGATS_ROCKETS_ENNEMIE);
+            if (tank.durability <= 0) {
+                this.removePlayer(tank.id);
+                break;
+            }
+        } 
         return true;
     }
 
@@ -208,18 +217,18 @@ export default class Game {
 
     private selectEnemyType(): EnemyDifficultyType {
         const roll = Math.random();
-        if (this.gameTime >= 90) {
+        if (this.gameTime >= 30) {
             if (roll < 0.20) return "shoot";
             if (roll < 0.40) return "armored";
             if (roll < 0.70) return "fast";
             return "basic";
         }
-        if (this.gameTime >= 60) {
+        if (this.gameTime >= 20) {
             if (roll < 0.20) return "armored";
             if (roll < 0.50) return "fast";
             return "basic";
         }
-        if (this.gameTime >= 30) return roll < 0.30 ? "fast" : "basic";
+        if (this.gameTime >= 10) return roll < 0.30 ? "fast" : "basic";
         return "basic";
     }
 
@@ -227,25 +236,25 @@ export default class Game {
         this.enemies = this.enemies.filter(e => !e.isBroken && e.position[0] >= -100);
     }
 
-    manageRockets() {
-        this.cleanupRockets();
-        this.moveRockets();
+    manageProjectiles() {
+        this.cleanupProjectiles();
+        this.moveProjectiles();
         this.handlePlayerShoots();
         this.handleEnemyShoots();
     }
 
-    private cleanupRockets(): void {
-        this.rockets = this.rockets.filter(r => Date.now() - r.spawnTime < r.liveTime);
-        if (this.rockets.length > MAX_NUMBER_ROCKETS) this.rockets.shift();
+    private cleanupProjectiles(): void {
+        this.projectiles = this.projectiles.filter(r => Date.now() - r.spawnTime < r.liveTime);
+        if (this.projectiles.length > MAX_NUMBER_PROJECTILES) this.projectiles.shift();
     }
 
-    private moveRockets(): void {
-        for (const rocket of this.rockets) {
-            if (rocket instanceof HomingMissile) {
-                const target = rocket.findClosestTarget(this.enemies.filter(e => !e.isBroken));
-                if (target) rocket.steerToward(target);
+    private moveProjectiles(): void {
+        for (const projectile of this.projectiles) {
+            if (projectile instanceof HomingMissile) {
+                const target = projectile.findClosestTarget(this.enemies.filter(e => !e.isBroken));
+                if (target) projectile.steerToward(target);
             }
-            rocket.move();
+            projectile.move();
         }
     }
 
@@ -254,8 +263,8 @@ export default class Game {
             const tank = this.tanks.find(t => t.id === id);
             if (!tank) { console.log("tank non trouvé par rapport à moveInfo id"); continue; }
             if (moveInfo.shoot) {
-                const alreadyShooting = this.rockets.some(r => r.sender === tank && Date.now() - r.spawnTime < r.delay);
-                if (!alreadyShooting) this.rockets.push(this.spawnProjectile(tank));
+                const alreadyShooting = this.projectiles.some(r => r.sender === tank && Date.now() - r.spawnTime < r.delay);
+                if (!alreadyShooting) this.projectiles.push(this.spawnProjectile(tank));
             }
         }
     }
@@ -265,14 +274,14 @@ export default class Game {
             if (enemy instanceof EnemyShoots) {
                 const now = performance.now();
                 if (now - enemy.lastShootTime >= DELAI_TIR_ENNEMIE) {
-                    this.rockets.push(this.spawnProjectile(enemy));
+                    this.projectiles.push(this.spawnProjectile(enemy));
                     enemy.lastShootTime = now;
                 }
             }
         }
     }
 
-    private spawnProjectile(sender: Tank): Rocket {
+    private spawnProjectile(sender: Tank): Projectile {
         switch (sender.weaponType) {
             case "HomingMissile": return new HomingMissile(sender);
             case "Laser": return new Laser(sender);
@@ -297,6 +306,6 @@ export default class Game {
     end() {
         this.enemies = [];
         this.bonuses = [];
-        this.rockets = [];
+        this.projectiles = [];
     }
 }

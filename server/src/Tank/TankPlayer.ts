@@ -104,8 +104,6 @@ export default class TankPlayer extends Tank {
 
     takeDamage(damage: number) {
         super.takeDamage(damage);
-        this.position[0] = this.initial_x;
-        this.position[1] = this.initial_y;
     }
     
     addVaincus() {
