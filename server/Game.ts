@@ -8,6 +8,7 @@ import SpeedBonus from "./src/Bonus/SpeedBonus.ts";
 import { BaseEnemy, SPAWN_RATE } from "./src/Enemy/BaseEnemy.ts";
 import { type EnemyDifficultyType, EnemyFactory } from "./src/Enemy/EnemyFactory.ts";
 import { DEGATS_ROCKETS_ENNEMIE, DELAI_TIR_ENNEMIE, EnemyShoots } from "./src/Enemy/EnemyShoots.ts";
+import Player, { type PlayerData } from "./src/Players.ts";
 import HomingMissile from "./src/Projectile/HomingMissile.ts";
 import Laser from "./src/Projectile/Laser.ts";
 import Rocket from "./src/Projectile/Rocket.ts";
@@ -23,6 +24,7 @@ const AVAILABLE_BONUS_CLASSES = [SpeedBonus, DurabilityBonus, HomingMissileBonus
 export default class Game {
     tanks: TankPlayer[];
     playerMoveInfos: Map<string, MoveInfo>;
+    playerDataMap: Map<string, PlayerData> = new Map();
     isGameOver: boolean = false;
     startTime: number;
     enemies: BaseEnemy[];
@@ -146,7 +148,14 @@ export default class Game {
     breakEnemiesOnHit(rocket: Rocket): boolean {
         const hit = rocket.findCollisions(this.enemies.filter(e => !e.isBroken));
         if (hit.length === 0) return false;
-        for (const enemy of hit) { enemy.break(); this.nbVaincus++; }
+
+        for (const enemy of hit) {
+            enemy.break();
+            this.nbVaincus++;
+            if (rocket.sender instanceof TankPlayer) {
+                rocket.sender.addVaincus();
+            }
+        }
         return true;
     }
 
@@ -273,7 +282,16 @@ export default class Game {
     }
 
     computeScore() {
-        this.score = this.gameTime * this.nbVaincus;
+        for (const tank of this.tanks) {
+            tank.setTime();
+        }
+        if (this.tanks.length > 0) {
+            this.score = Player.getScore(this.tanks[0].playerData);
+        }
+    }
+
+    getPlayerData(id: string) {
+        return this.playerDataMap.get(id);
     }
 
     end() {

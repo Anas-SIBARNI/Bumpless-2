@@ -1,6 +1,7 @@
 import { Server } from "socket.io";
 import Game from "./Game.ts";
 import type { MoveInfo } from "../common/types.ts";
+import Player from "./src/Players.ts";
 
 export default class Room {
     public id: string;
@@ -66,7 +67,15 @@ export default class Room {
             nbVaincus: this.game.nbVaincus,
             isGameOver: this.game.isGameOver
         };
-        this.io.to(this.id).emit("gameUpdate", gamePayload);
+        for (const socketId of this.playerSockets) {
+            const playerData = this.game.getPlayerData(socketId);
+            this.io.to(socketId).emit("gameUpdate", {
+                ...gamePayload,
+                score: playerData ? Player.getScore(playerData) : 0,
+                vaincus: playerData?.vaincus ?? 0,
+                time: playerData ? playerData.time : 0
+            });
+        }
 
         if (this.game.isGameOver) {
             this.stopGameLoop();

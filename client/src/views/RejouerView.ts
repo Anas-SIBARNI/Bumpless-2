@@ -3,7 +3,6 @@ import View from './View.ts';
 import { socket } from "../main.ts";
 
 export default class RejouerView extends View {
-	score : number;
 	scoreView: HTMLElement;
 
 	constructor(element: HTMLElement) {
@@ -35,16 +34,9 @@ export default class RejouerView extends View {
 		});
 
 		this.scoreView = element.querySelector<HTMLSpanElement>('#gameScore')!;
-		this.score = 0;
 
 		socket.on('gameUpdate', game => {
-			if (game.score !== undefined) {
-				this.score = game.score;
-			} else if (game.gameTime !== undefined && game.nbVaincus !== undefined) {
-				this.score = game.gameTime * game.nbVaincus;
-			}
-
-			this.scoreView.innerHTML = `Score final : ${this.score}`;
+			this.scoreView.innerHTML = `Score : ${game.score} | Vaincus : ${game.vaincus} | Temps : ${game.time}ms`;
 		});
 	}
 }

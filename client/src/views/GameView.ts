@@ -134,8 +134,8 @@ export default class GameView extends View {
 			if(game.isGameOver){
 				Router.navigate("/rejouer");
 			} else {
-				this.time = game.gameTime;
-				this.nbVaincus = game.nbVaincus;
+				this.time = game.time;
+				this.nbVaincus = game.vaincus;;
 				 // --- CORRECTION : Recherche de la durabilité dans le tableau ---
 				if (game.tanks && socket.id) {
 					// On cherche le tank dont l'id correspond à notre socket
