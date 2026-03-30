@@ -8,7 +8,7 @@ export default class HomingMissile extends Projectile {
     constructor(sender: Tank) {
         super(sender);
         this.entityType = "HomingMissile";
-        this.delay = 100;
+        this.delay = 1000;
         this.speed = 40;
     }
 

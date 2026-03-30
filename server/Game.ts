@@ -1,3 +1,4 @@
+import { availableMemory } from "node:process";
 import type { MoveInfo } from "../common/types.ts";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../common/variables.ts";
 import Bonus, { DEFAULT_BONUS_SIZE } from "./src/Bonus/Bonus.ts";
@@ -16,11 +17,11 @@ import Rocket from "./src/Projectile/Rocket.ts";
 import Tank from "./src/Tank/Tank.ts";
 import TankPlayer from "./src/Tank/TankPlayer.ts";
 
-const TAUX_BONUS = 0.001;
-const NB_MAX_BONUSES =5;
+const TAUX_BONUS = 0.004;
+const NB_MAX_BONUSES = 7;
 const MAX_NUMBER_PROJECTILES = 1500;
 
-const AVAILABLE_BONUS_CLASSES = [SpeedBonus, DurabilityBonus, HomingMissileBonus, LaserBonus];
+const AVAILABLE_BONUS_CLASSES: Array<new (x: number, y: number) => Bonus> = [SpeedBonus];
 
 export default class Game {
     tanks: TankPlayer[];
@@ -176,7 +177,7 @@ export default class Game {
     }
 
     dynamicSpawnRate() {
-        const rate = Math.max(100, SPAWN_RATE - (this.gameTime * 15));
+        const rate = Math.max(10, SPAWN_RATE - (this.gameTime * 30));
         if (this.lastTime - this.lastSpawnTime > rate) {
             this.manageNewEnemy();
             this.lastSpawnTime = this.lastTime;
@@ -218,17 +219,26 @@ export default class Game {
     private selectEnemyType(): EnemyDifficultyType {
         const roll = Math.random();
         if (this.gameTime >= 90) {
+            if (!AVAILABLE_BONUS_CLASSES.includes(LaserBonus)){
+                AVAILABLE_BONUS_CLASSES.push(LaserBonus); 
+            }
             if (roll < 0.30) return "shoot";
             if (roll < 0.60) return "armored";
             return "fast";
         }
-        if (this.gameTime >= 60) {
+        if (this.gameTime >= 60) {            
+            if (!AVAILABLE_BONUS_CLASSES.includes(HomingMissileBonus)){
+                AVAILABLE_BONUS_CLASSES.push(HomingMissileBonus); 
+            }
             if (roll < 0.20) return "shoot";
             if (roll < 0.40) return "armored";
             if (roll < 0.70) return "fast";
             return "basic";
         }
         if (this.gameTime >= 40) {
+            if (!AVAILABLE_BONUS_CLASSES.includes(DurabilityBonus)){
+                AVAILABLE_BONUS_CLASSES.push(DurabilityBonus); 
+            }
             if (roll < 0.20) return "armored";
             if (roll < 0.50) return "fast";
             return "basic";
