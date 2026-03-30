@@ -76,8 +76,10 @@ export default class Game {
         else { tank.moveTankMouse(direction); }
     }
 
-    addPlayer(id: string) {
-        this.tanks.push(new TankPlayer(150, 150, id));
+    addPlayer(id: string, username: string) {
+        const tank = new TankPlayer(150, 150, id, username);
+        this.tanks.push(tank);
+        this.playerDataMap.set(id, tank.playerData);
         this.playerMoveInfos.set(id, {
             rotateRight: false, rotateLeft: false, moveForward: false,
             moveBack: false, shoot: false, mouseX: undefined, mouseY: undefined

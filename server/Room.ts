@@ -16,9 +16,9 @@ export default class Room {
         this.playerSockets = new Set();
     }
 
-    public addPlayer(socketId: string): void {
+    public addPlayer(socketId: string, username: string): void {
         this.playerSockets.add(socketId);
-        this.game.addPlayer(socketId);
+        this.game.addPlayer(socketId, username);
 
         if (this.playerSockets.size === 1 && !this.loopInterval) {
             this.startGameLoop();

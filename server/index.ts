@@ -53,7 +53,7 @@ io.on('connection', socket => {
         const room = activeRooms.get(roomName);
         // on s'assure que la récupération de la salle a bien fonctionné
         if (room) {
-            room.addPlayer(socket.id);
+            room.addPlayer(socket.id, username);
         }
     });
 
