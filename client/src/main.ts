@@ -78,13 +78,37 @@ btnMultiplayer.addEventListener('click', () => {
 divTank1.addEventListener('click', () => {
 	srcTankPlayer = "/assets/images/tanks/tank1.png";
 	gameView.images["Player"].src = srcTankPlayer;
+	divTank1.classList.add('border-game-accent');
+	divTank1.classList.remove('border-game-border');
+
+	divTank2.classList.remove('border-game-accent');
+	divTank2.classList.add('border-game-border');
+
+	divTank3.classList.remove('border-game-accent');
+	divTank3.classList.add('border-game-border');
+
 });
 divTank2.addEventListener('click', () => {
 	srcTankPlayer = "/assets/images/tanks/tank2.png";
 	gameView.images["Player"].src = srcTankPlayer;
+	divTank2.classList.add('border-game-accent');
+	divTank2.classList.remove('border-game-border');
 
+	divTank1.classList.remove('border-game-accent');
+	divTank1.classList.add('border-game-border');
+	
+	divTank3.classList.remove('border-game-accent');
+	divTank3.classList.add('border-game-border');
 });
 divTank3.addEventListener('click', () => {
 	srcTankPlayer = "/assets/images/tanks/tank3.png";
 	gameView.images["Player"].src = srcTankPlayer;
+	divTank3.classList.add('border-game-accent');
+	divTank3.classList.remove('border-game-border');
+
+	divTank1.classList.remove('border-game-accent');
+	divTank1.classList.add('border-game-border');
+	
+	divTank2.classList.remove('border-game-accent');
+	divTank2.classList.add('border-game-border');
 });
