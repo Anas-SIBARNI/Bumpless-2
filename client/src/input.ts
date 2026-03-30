@@ -3,7 +3,7 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../../common/variables.ts';
 import { socket } from './main.ts';
 
 
-const moveInfo : MoveInfo = {
+const moveInfo: MoveInfo = {
     rotateRight: false,
     rotateLeft: false,
     moveForward: false,
@@ -20,8 +20,7 @@ function emitMoveInfo() {
     socket.emit('moveInfoUpdate', moveInfo);
 }
 
-const rocketAudio = document.createElement("audio");
-rocketAudio.src = "/assets/songs/rocket.mp3";
+
 
 function handleKeyDown(event: KeyboardEvent) {
     moveInfo.mouseX = undefined;
@@ -46,6 +45,8 @@ function handleKeyDown(event: KeyboardEvent) {
             break;
         case "Space":
         case "ShiftLeft":
+            const rocketAudio = document.createElement("audio");
+            rocketAudio.src = "/assets/songs/rocket.mp3";
             rocketAudio.play();
             moveInfo.shoot = true;
             break;
@@ -84,7 +85,7 @@ function handleKeyUp(event: KeyboardEvent) {
     emitMoveInfo();
 }
 
-function handleMouseMove(event: MouseEvent){
+function handleMouseMove(event: MouseEvent) {
     const canvas = document.querySelector<HTMLCanvasElement>('.gameCanvas')!;
     const rect = canvas.getBoundingClientRect();
 
