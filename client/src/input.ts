@@ -20,6 +20,9 @@ function emitMoveInfo() {
     socket.emit('moveInfoUpdate', moveInfo);
 }
 
+const rocketAudio = document.createElement("audio");
+rocketAudio.src = "/assets/songs/rocket.mp3";
+
 function handleKeyDown(event: KeyboardEvent) {
     moveInfo.mouseX = undefined;
     moveInfo.mouseY = undefined;
@@ -43,6 +46,7 @@ function handleKeyDown(event: KeyboardEvent) {
             break;
         case "Space":
         case "ShiftLeft":
+            rocketAudio.play();
             moveInfo.shoot = true;
             break;
         default:
